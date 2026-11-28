@@ -27,6 +27,7 @@ public class TutorialService : MonoBehaviour, ITutorialService
 
     private readonly List<TutorialData> queue = new List<TutorialData>();
     private readonly List<TutorialData> seenCache = new List<TutorialData>();
+    private readonly List<TutorialData> catalogCache = new List<TutorialData>();
     private ITutorialPresenter cachedPresenter;
     private Coroutine runner;
     private bool replaying;
@@ -41,6 +42,17 @@ public class TutorialService : MonoBehaviour, ITutorialService
             foreach (TutorialData t in catalog)
                 if (t != null && t.showInJournal && HasSeen(t)) seenCache.Add(t);
             return seenCache;
+        }
+    }
+
+    public IReadOnlyList<TutorialData> CatalogForJournal
+    {
+        get
+        {
+            catalogCache.Clear();
+            foreach (TutorialData t in catalog)
+                if (t != null && t.showInJournal) catalogCache.Add(t);
+            return catalogCache;
         }
     }
 

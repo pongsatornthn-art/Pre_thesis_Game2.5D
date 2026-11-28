@@ -28,6 +28,9 @@ public interface ITutorialService
     /// <summary>คำสอนที่เคยขึ้นแล้วและให้โชว์ในสมุด — เรียงตาม Catalog</summary>
     IReadOnlyList<TutorialData> SeenForJournal { get; }
 
+    /// <summary>[2026-11-29] คำสอนทั้งหมดที่โชว์ในสมุด (เห็นแล้วหรือไม่ก็ตาม) — เรียงตาม Catalog · ไว้ทำ ? ? ? และตัวนับ</summary>
+    IReadOnlyList<TutorialData> CatalogForJournal { get; }
+
     /// <summary>มีคำสอนเคยขึ้นเพิ่ม / โหลดเซฟ → สมุดวาดรายการใหม่</summary>
     event Action OnChanged;
 }

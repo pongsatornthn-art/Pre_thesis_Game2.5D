@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6622c41c0ae1e5a4aacac1daf9d3ad64, type: 3}
+  m_Name: Quest_05_ReachOffice
+  m_EditorClassIdentifier: 
+  questId: quest_05_reach_office
+  titleKey: QUEST_05_OFFICE_TITLE
+  descriptionKey: QUEST_05_OFFICE_DESC
+  autoStart: 1
+  availableWhen:
+    rid: 398983720049573971
+  objectives:
+  - rid: 398983720049573985
+  - rid: 398983720049573986
+  onCompleted: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 398983720049573971
+      type: {class: HasFlagCondition, ns: , asm: Assembly-CSharp}
+      data:
+        flag: {fileID: 11400000, guid: 6f440a1d2324e5e4396d48bc0929ff01, type: 2}
+        expectedState: 1
+    - rid: 398983720049573985
+      type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
+      data:
+        objectiveId: 97049b90d2184c8fab224f6de356d750
+        descriptionKey: QUEST_05_OFFICE_OBJ1
+        requires:
+          rid: -2
+        hiddenUntilAvailable: 0
+        timeLimitSeconds: 0
+        flag: {fileID: 11400000, guid: 424eee59f19c4c0695e73942ee139461, type: 2}
+    - rid: 398983720049573986
+      type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
+      data:
+        objectiveId: 577e994e9e7d4fb188ea5a13d2bf9e72
+        descriptionKey: QUEST_05_OFFICE_OBJ2
+        requires:
+          rid: 398983720049573987
+        hiddenUntilAvailable: 1
+        timeLimitSeconds: 0
+        flag: {fileID: 11400000, guid: 85a68f2d9d4233f468ee1b1d56036e11, type: 2}
+    - rid: 398983720049573987
+      type: {class: HasFlagCondition, ns: , asm: Assembly-CSharp}
+      data:
+        flag: {fileID: 11400000, guid: 424eee59f19c4c0695e73942ee139461, type: 2}
+        expectedState: 1

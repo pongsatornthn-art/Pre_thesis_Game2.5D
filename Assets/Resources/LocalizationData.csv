@@ -235,3 +235,35 @@ TAPE3_13;จากหลักฐานเบื้องต้น เจ้า�
 TAPE3_14;พบร่องรอยการงัดแงะที่ประตูทางเข้าด้านหลัง และทรัพย์สินในห้องทำงานถูกค้นกระจัดกระจาย;Marks of forced entry were documented at the rear entrance, and belongings in the study room were found ransacked.
 TAPE3_15;อย่างไรก็ตาม ยังไม่พบหลักฐานเชื่อมโยงถึงตัวผู้ก่อเหตุเพิ่มเติม;However, no conclusive physical evidence or fingerprints of outside suspects were recovered.
 TAPE3_16;สถานะคดี: สั่งปิดการสืบสวนชั่วคราว (ขาดหลักฐานและเบาะแสเพิ่มเติม);Case Status: Suspended / Closed pending new evidence.
+DOC_SHOW_TEXT;[T] แสดงข้อความ;[T] Show Text
+DOC_SHOW_PAGE;[T] ดูกระดาษ;[T] Show Page
+DOC_CLOSE;[Esc] ปิด;[Esc] Close
+JTUT_HEADING;คำแนะนำ;Tips
+JTUT_WATCH;> ดูคลิป;> Watch clip
+JQUEST_COMPLETED;เสร็จแล้ว;Completed
+JQUEST_OBJECTIVES;เป้าหมาย;Objectives
+JNOTE_READ;> อ่าน;> Read
+QUEST_01_EXPLORE_DESC;บ้านหลังนี้เงียบผิดปกติ ลองเดินดูรอบ ๆ ก่อน;The house is far too quiet. Look around first.
+QUEST_01_EXPLORE_OBJ1;เดินสำรวจทางเดินชั้นล่าง;Look around the ground-floor hallway
+QUEST_04_PTSD_TITLE;ภาพหลอนครั้งแรก;First Hallucination
+QUEST_04_PTSD_DESC;ภาพหลอนเริ่มกลับมาอีกแล้ว ต้องหาที่หลบให้ได้;The hallucinations are back. Find somewhere safe.
+QUEST_04_PTSD_OBJ1;หนีให้พ้นสิ่งที่ไล่ตาม;Escape whatever is chasing you
+QUEST_04_PTSD_OBJ2;ค้นห้องเล็กในครัว;Search the small room in the kitchen
+QUEST_05_OFFICE_TITLE;ฐานสืบสวน;The Base
+QUEST_05_OFFICE_DESC;ทางเดินถูกขวางไว้ ห้องทำงานน่าจะใช้เป็นฐานได้;The path is blocked. The office could make a good base.
+QUEST_05_OFFICE_OBJ1;หาของหนัก ๆ ไว้ทุบกองของที่ขวาง;Find something heavy to smash the rubble
+QUEST_05_OFFICE_OBJ2;ไปห้องทำงาน;Go to the office
+QUEST_06_CLASS_TITLE;ห้องเรียนที่ถูกล็อก;The Locked Classroom
+QUEST_06_CLASS_DESC;ห้องเรียนถูกล็อกไว้ มีบางอย่างเรียกฉันอยู่ข้างใน;The classroom is locked. Something inside is calling me.
+QUEST_06_CLASS_OBJ1;หยิบปืนบนโต๊ะทำงาน;Take the gun from the office desk
+QUEST_06_CLASS_OBJ2;ยิงแม่กุญแจห้องเรียน;Shoot the classroom padlock
+QUEST_06_CLASS_OBJ3;ตรวจโต๊ะวาดรูป;Examine the drawing desk
+QUEST_07_SAFE_TITLE;รหัสในรูปวาด;The Code in the Painting
+QUEST_07_SAFE_DESC;รูปวาดที่ต่อเสร็จซ่อนตัวเลขบางอย่างไว้;The finished painting hides a number.
+QUEST_07_SAFE_OBJ1;เก็บรูปที่ต่อเสร็จ;Take the finished painting
+QUEST_07_SAFE_OBJ2;เปิดตู้เซฟด้วยรหัสจากรูป;Open the safe with the code from the painting
+QUEST_08_SECRET_TITLE;ห้องเอกสาร;The Document Room
+QUEST_08_SECRET_DESC;ในห้องเอกสารต้องมีอะไรซ่อนอยู่;Something must be hidden in the document room.
+QUEST_08_SECRET_OBJ1;ไขประตูห้องเอกสารด้วยกุญแจ;Unlock the document room with the key
+QUEST_08_SECRET_OBJ2;หาทางเปิดประตูลับในชั้นหนังสือ;Find the secret door in the bookshelf
+QUEST_08_SECRET_OBJ3;เข้าห้องลับ;Enter the secret room

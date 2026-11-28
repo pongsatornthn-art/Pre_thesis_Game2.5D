@@ -13,6 +13,8 @@ using UnityEngine;
 public static class TutorialProgress
 {
     private const string PrefKey = "tutorial_seen";
+    /// <summary>[2026-11-29] คำสอนที่เปิดดูในสมุดแล้ว (ใช้ทำจุดแดง) — เก็บ/ล้างพร้อมกับ tutorial_seen</summary>
+    public const string JournalOpenedPrefKey = "tutorial_journal_opened";
     private static HashSet<string> cache;
 
     private static HashSet<string> Seen
@@ -43,6 +45,7 @@ public static class TutorialProgress
     {
         Seen.Clear();
         PlayerPrefs.DeleteKey(PrefKey);
+        PlayerPrefs.DeleteKey(JournalOpenedPrefKey);
         PlayerPrefs.Save();
     }
 

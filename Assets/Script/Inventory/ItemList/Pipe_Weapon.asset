@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pipe_Weapon
   icon: {fileID: 21300000, guid: 50097e136b3decf408ef23c80d3687c2, type: 3}
   description: 
-  descriptionImage: {fileID: 21300000, guid: 765bde7bf5c3f654cba2f0675994b89e, type: 3}
+  descriptionImage: {fileID: 0}
   isStackable: 1
   maxStack: 1
   itemType: 1

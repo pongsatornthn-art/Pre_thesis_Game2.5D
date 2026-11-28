@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   lockPlayer: 1
   actions:
+  - rid: 398983720049573976
   - rid: 398983633993465927
   references:
     version: 2
@@ -21,3 +22,7 @@ MonoBehaviour:
     - rid: 398983633993465927
       type: {class: EndDemoAction, ns: , asm: Assembly-CSharp}
       data: 
+    - rid: 398983720049573976
+      type: {class: SetFlagAction, ns: , asm: Assembly-CSharp}
+      data:
+        flag: {fileID: 11400000, guid: bafd600ad5711c041a0aa068af9caece, type: 2}

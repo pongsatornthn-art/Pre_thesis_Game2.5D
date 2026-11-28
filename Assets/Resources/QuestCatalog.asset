@@ -14,5 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   quests:
   - {fileID: 11400000, guid: 66dcbeb08d515da4caacb8daab05a0e5, type: 2}
+  - {fileID: 11400000, guid: 7c71d144cb1a4814887fa96a40c963a7, type: 2}
+  - {fileID: 11400000, guid: dbf7b806ddcbe904fae34f47b8398730, type: 2}
+  - {fileID: 11400000, guid: 47d196dc479a5914098c17e457a42cbf, type: 2}
   - {fileID: 11400000, guid: 9614941a0814aa1479fb58fba3ea85e6, type: 2}
   - {fileID: 11400000, guid: 01b40671daacf2d4db066327965f44f8, type: 2}
+  - {fileID: 11400000, guid: 28df9970f73449f47b6ef0efcbdafcd6, type: 2}
+  - {fileID: 11400000, guid: 801f28d9c1601494786d79fbf1b13f2e, type: 2}
