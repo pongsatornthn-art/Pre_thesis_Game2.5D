@@ -33,6 +33,10 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button newGameYes;
     [SerializeField] private Button newGameNo;
 
+    [Header("เปิด/ออกจากเมนู [2026-11-28]")]
+    [Tooltip("ว่าง = ตัดเข้าเกมทันทีแบบเดิม · ใส่ = จอค่อย ๆ ดำ + เสียงเบาลงก่อนเข้าเกม")]
+    [SerializeField] private MainMenuIntro intro;
+
     private void Start()
     {
         Time.timeScale = 1f;
@@ -81,8 +85,16 @@ public class MainMenuController : MonoBehaviour
 
     private void Continue()
     {
-        SaveManager save = Save();
-        if (save == null || !save.LoadMostRecent()) Error();
+        if (Save() == null) { Error(); return; }
+        FadeThen(() =>
+        {
+            SaveManager save = Save();
+            if (save == null || !save.LoadMostRecent())
+            {
+                if (intro != null) intro.CancelFade();
+                Error();
+            }
+        });
     }
 
     private void OpenLoad()
@@ -111,8 +123,18 @@ public class MainMenuController : MonoBehaviour
 
     private void StartNewGame()
     {
-        SaveManager.ResetForNewGame();
-        SceneManager.LoadScene(newGameScene);
+        if (newGameConfirm != null && newGameConfirm.IsVisible) newGameConfirm.Hide();
+        FadeThen(() =>
+        {
+            SaveManager.ResetForNewGame();
+            SceneManager.LoadScene(newGameScene);
+        });
+    }
+
+    private void FadeThen(System.Action then)
+    {
+        if (intro != null) intro.FadeOutThen(then);
+        else then();
     }
 
     private void OpenSettings()

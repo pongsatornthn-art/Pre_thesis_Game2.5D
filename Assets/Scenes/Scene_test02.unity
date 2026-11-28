@@ -10168,6 +10168,7 @@ MonoBehaviour:
   - {fileID: 1058909264}
   - {fileID: 936997226}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &124037132
 Transform:
   m_ObjectHideFlags: 0
@@ -12942,7 +12943,7 @@ Transform:
   m_GameObject: {fileID: 156314167}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 3.5084152, y: 0, z: 0.2053194}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43840,6 +43841,7 @@ MonoBehaviour:
   - {fileID: 1947048888}
   - {fileID: 1380260821}
   waitTimeAtPoint: 2
+  pingPong: 0
 --- !u!4 &474549060
 Transform:
   m_ObjectHideFlags: 0
@@ -46427,6 +46429,7 @@ MonoBehaviour:
   - {fileID: 1449898720}
   - {fileID: 1701747556}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &510842844
 Transform:
   m_ObjectHideFlags: 0
@@ -46701,6 +46704,7 @@ MonoBehaviour:
   - {fileID: 1302396424}
   - {fileID: 1101987063}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &514560765
 Transform:
   m_ObjectHideFlags: 0
@@ -55115,54 +55119,6 @@ NavMeshObstacle:
   m_CarveOnlyStationary: 1
   m_Center: {x: -9.000001, y: 2.84375, z: -0.43750006}
   m_TimeToStationary: 0.5
---- !u!1 &630756518
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 630756520}
-  - component: {fileID: 630756519}
-  m_Layer: 0
-  m_Name: Zone_Z1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &630756519
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 630756518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efb12554de6f7564aa3ac95aa3521a70, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shape: 1
-  roamRadius: 10
-  boxSize: {x: 10.781349, y: 2, z: 10.473421}
-  waitTimeAtPoint: 2
---- !u!4 &630756520
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 630756518}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -91.70871, y: 0, z: 18.581669}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1503931148}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &631008953
 GameObject:
   m_ObjectHideFlags: 0
@@ -57089,6 +57045,7 @@ MonoBehaviour:
   - {fileID: 1556844931}
   - {fileID: 1591179821}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &647628774
 Transform:
   m_ObjectHideFlags: 0
@@ -59549,8 +59506,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2046043645}
+  m_Children: []
   m_Father: {fileID: 1709449499}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &681664518
@@ -59973,54 +59929,6 @@ Transform:
   - {fileID: 715240839}
   - {fileID: 2005202602}
   m_Father: {fileID: 1304503195}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &686573359
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 686573361}
-  - component: {fileID: 686573360}
-  m_Layer: 0
-  m_Name: Zone_Z1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &686573360
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 686573359}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efb12554de6f7564aa3ac95aa3521a70, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shape: 1
-  roamRadius: 10
-  boxSize: {x: 10.781349, y: 2, z: 10.473421}
-  waitTimeAtPoint: 2
---- !u!4 &686573361
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 686573359}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -91.70871, y: 0, z: 18.581669}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1484696482}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &690096273
 GameObject:
@@ -69295,6 +69203,7 @@ MonoBehaviour:
   - {fileID: 413165478}
   - {fileID: 1428054469}
   waitTimeAtPoint: 2
+  pingPong: 0
 --- !u!4 &803699354
 Transform:
   m_ObjectHideFlags: 0
@@ -87552,7 +87461,7 @@ Transform:
   m_GameObject: {fileID: 1048775811}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 3.5084152, y: 0, z: 0.2053194}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -89526,6 +89435,7 @@ MonoBehaviour:
   - {fileID: 1900963673}
   - {fileID: 1649280848}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &1070357768
 Transform:
   m_ObjectHideFlags: 0
@@ -93117,6 +93027,7 @@ MonoBehaviour:
   - {fileID: 471082369}
   - {fileID: 112758997}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &1114831870
 Transform:
   m_ObjectHideFlags: 0
@@ -113696,8 +113607,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   monsterPrefabToSpawn: {fileID: 7907362035102914217, guid: a9c202bc905867640847773f4cb91559, type: 3}
-  spawnBehavior: 1
-  linkedZone: {fileID: 630756519}
+  spawnBehavior: 0
+  linkedZone: {fileID: 0}
   linkedRoute: {fileID: 0}
   spawnCount: 1
   spawnOnAnyPtsd: 0
@@ -123274,6 +123185,7 @@ MonoBehaviour:
   - {fileID: 526382060}
   - {fileID: 534737590}
   waitTimeAtPoint: 2
+  pingPong: 0
 --- !u!4 &1457700394
 Transform:
   m_ObjectHideFlags: 0
@@ -125679,8 +125591,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 686573361}
+  m_Children: []
   m_Father: {fileID: 989574977}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1484824410
@@ -127390,8 +127301,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 630756520}
+  m_Children: []
   m_Father: {fileID: 801547563}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1504795753
@@ -132993,7 +132903,7 @@ Transform:
   m_GameObject: {fileID: 1591179820}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.599998, y: -0.0012791753, z: -6.75}
+  m_LocalPosition: {x: -11.909996, y: -0.0012791753, z: -7.2200003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -138603,6 +138513,7 @@ MonoBehaviour:
   - {fileID: 520495205}
   - {fileID: 1136578942}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &1650403965
 Transform:
   m_ObjectHideFlags: 0
@@ -144508,8 +144419,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   monsterPrefabToSpawn: {fileID: 7907362035102914217, guid: a9c202bc905867640847773f4cb91559, type: 3}
-  spawnBehavior: 1
-  linkedZone: {fileID: 686573360}
+  spawnBehavior: 0
+  linkedZone: {fileID: 0}
   linkedRoute: {fileID: 0}
   spawnCount: 1
   spawnOnAnyPtsd: 0
@@ -148156,8 +148067,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   monsterPrefabToSpawn: {fileID: 7907362035102914217, guid: a9c202bc905867640847773f4cb91559, type: 3}
-  spawnBehavior: 1
-  linkedZone: {fileID: 2046043644}
+  spawnBehavior: 0
+  linkedZone: {fileID: 0}
   linkedRoute: {fileID: 0}
   spawnCount: 1
   spawnOnAnyPtsd: 0
@@ -149221,6 +149132,7 @@ MonoBehaviour:
   - {fileID: 1211283677}
   - {fileID: 1024188659}
   waitTimeAtPoint: 2
+  pingPong: 1
 --- !u!4 &1792654737
 Transform:
   m_ObjectHideFlags: 0
@@ -153485,6 +153397,7 @@ MonoBehaviour:
   - {fileID: 1146103077}
   - {fileID: 1653721826}
   waitTimeAtPoint: 2
+  pingPong: 0
 --- !u!4 &1843349138
 Transform:
   m_ObjectHideFlags: 0
@@ -166497,6 +166410,7 @@ MonoBehaviour:
   - {fileID: 471942050}
   - {fileID: 794597270}
   waitTimeAtPoint: 2
+  pingPong: 0
 --- !u!4 &1973998843
 Transform:
   m_ObjectHideFlags: 0
@@ -172739,54 +172653,6 @@ Transform:
   - {fileID: 245374788}
   - {fileID: 888888466}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2046043643
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2046043645}
-  - component: {fileID: 2046043644}
-  m_Layer: 0
-  m_Name: Zone_Z1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2046043644
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2046043643}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efb12554de6f7564aa3ac95aa3521a70, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shape: 1
-  roamRadius: 10
-  boxSize: {x: 10.720615, y: 2, z: 10.41288}
-  waitTimeAtPoint: 2
---- !u!4 &2046043645
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2046043643}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -67.44308, y: 0, z: -11.900221}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 681511514}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2051114914
 GameObject:
