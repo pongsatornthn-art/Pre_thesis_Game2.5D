@@ -156822,11 +156822,13 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 107f21901759ba04e8303688a2867419, type: 3}
   hitSounds:
   - {fileID: 8300000, guid: 47d9f8e82b8a8ce448573518e5ee0a0e, type: 3}
+  heavyHitSounds:
+  - {fileID: 8300000, guid: aa0ed196d56417b49940dc51e3d533fe, type: 3}
   swingSounds: []
   missVolume: 0.9
   hitVolume: 1
   swingVolume: 0.7
-  swingOutput: {fileID: 0}
+  swingOutput: {fileID: 2232034370915382129, guid: aa66ad172f9129443baae8bab0daead5, type: 2}
   meleeWindupTime: 0.08
   meleeActiveTime: 0.18
   isCurrentAttackHeavy: 0
@@ -167966,18 +167968,18 @@ MonoBehaviour:
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   focusColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   critReadyColor: {r: 1, g: 0.32, b: 0.28, a: 1}
-  style: 1
-  lineLength: 10
-  lineThickness: 3
-  minGap: 5
-  gapPerSpreadDegree: 2.5
+  style: 2
+  lineLength: 6
+  lineThickness: 2
+  minGap: 3
+  gapPerSpreadDegree: 1.2
   showCenterDot: 1
-  centerDotSize: 3
+  centerDotSize: 2
   outline: 1
   outlineColor: {r: 0, g: 0, b: 0, a: 0.8}
-  circleIdleRadius: 55
+  circleIdleRadius: 28
   circleMinRadius: 6
-  circleAimRadius: 30
+  circleAimRadius: 26
   circleRadiusPerDegree: 3
   circleThickness: 1.2
   circleDotSize: 2.5

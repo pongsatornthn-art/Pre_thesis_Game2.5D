@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,6 +16,7 @@ public class HallwayWallSmoothHide : MonoBehaviour
     // เก็บค่าสีดั้งเดิม
     private Dictionary<MeshRenderer, Color> originalColors = new Dictionary<MeshRenderer, Color>();
     private Coroutine fadeCoroutine;
+    private readonly HashSet<MeshRenderer> hiddenByMe = new HashSet<MeshRenderer>();
 
     // 🌟 ตัวแปรสำคัญสำหรับทางเดิน: ไว้จำว่าผู้เล่นเหยียบ Collider อยู่กี่กล่อง
     private int playerInsideCount = 0;
@@ -76,7 +77,7 @@ public class HallwayWallSmoothHide : MonoBehaviour
         {
             foreach (MeshRenderer wall in wallsToFade)
             {
-                if (wall != null) wall.enabled = true;
+                if (wall != null && hiddenByMe.Remove(wall)) WallShadowKeeper.Show(wall);
             }
         }
 
@@ -109,9 +110,10 @@ public class HallwayWallSmoothHide : MonoBehaviour
                 wall.material.color = finalColor;
 
                 // ถ้าเฟดจางจนสุดแล้ว (Alpha ใกล้ 0) ให้ทำการ "ปิดตา" ซ่อนกำแพงทิ้งไปเลย
-                if (endAlpha <= 0.01f)
+                // [2026-11-30] ใช้ ShadowsOnly แทน enabled=false → มองไม่เห็นแต่ยังบังไฟโถงไม่ให้ทะลุเข้าห้อง
+                if (endAlpha <= 0.01f && hiddenByMe.Add(wall))
                 {
-                    wall.enabled = false;
+                    WallShadowKeeper.Hide(wall);
                 }
             }
         }
