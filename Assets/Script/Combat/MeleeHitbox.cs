@@ -20,6 +20,9 @@ public class MeleeHitbox : MonoBehaviour
 
     private List<Collider> hitEnemies = new List<Collider>();
 
+    /// <summary>[2026-11-30] ฟันรอบนี้โดนไปกี่ตัว (0 = ตีวืด) — รีเซ็ตทุกครั้งที่เริ่มฟันใหม่</summary>
+    public int HitCount => hitEnemies.Count;
+
     // รับค่าพลังโจมตีมาจากปืน/ดาบในช่องเก็บของ
     public void SetupPayload(int damage, float knockback, bool isHeavy = false)
     {

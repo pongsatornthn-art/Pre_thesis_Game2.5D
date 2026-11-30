@@ -156818,6 +156818,15 @@ MonoBehaviour:
   maxHeavyChargeTime: 1.5
   attackMovementPause: 0.4
   heavyChargeSpeedMultiplier: 0.7
+  missSounds:
+  - {fileID: 8300000, guid: 107f21901759ba04e8303688a2867419, type: 3}
+  hitSounds:
+  - {fileID: 8300000, guid: 47d9f8e82b8a8ce448573518e5ee0a0e, type: 3}
+  swingSounds: []
+  missVolume: 0.9
+  hitVolume: 1
+  swingVolume: 0.7
+  swingOutput: {fileID: 0}
   meleeWindupTime: 0.08
   meleeActiveTime: 0.18
   isCurrentAttackHeavy: 0
