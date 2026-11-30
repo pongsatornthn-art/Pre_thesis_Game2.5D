@@ -980,8 +980,8 @@ MonoBehaviour:
   hearingRadius: 2.5
   runNoiseRadius: 4
   sneakHearingMultiplier: 0.5
-  sightRadius: 2.73
-  sightAngle: 34
+  sightRadius: 3
+  sightAngle: 110
   instantNoticeRadius: 1.5
   closeRangeMultiplier: 4
   obstacleMask:
@@ -992,14 +992,14 @@ MonoBehaviour:
     m_Bits: 128
   attackDistance: 1.5
   attackDamage: 25
-  attackCooldown: 2
+  attackCooldown: 3
   maxHealth: 100
   grabStaminaThreshold: 20
   grabDamage: 30
   grabMissDamage: 10
   grabCooldown: 8
   grabWhiffCooldown: 3
-  grabStunDuration: 1.5
+  grabStunDuration: 2
   grabKnockbackDistance: 1.5
   callBossChancePercent: 0
   nextGrabTime: 0

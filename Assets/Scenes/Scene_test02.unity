@@ -156705,7 +156705,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   maxStamina: 100
-  staminaRegenRate: 15
+  staminaRegenRate: 20
   dashStaminaCost: 10
   healthSlider: {fileID: 0}
   staminaSlider: {fileID: 1867090371}
@@ -156731,7 +156731,7 @@ MonoBehaviour:
   backwardStartDot: -0.2
   dashDuration: 0.2
   dashCooldown: 0.8
-  dashSpeedMultiplier: 3
+  dashSpeedMultiplier: 1.5
   isInvincible: 0
   isStunned: 0
   animator: {fileID: 366357901}
