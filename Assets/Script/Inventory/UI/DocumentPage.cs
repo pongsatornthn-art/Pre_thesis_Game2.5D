@@ -56,6 +56,20 @@ public class DocumentPage : JournalPage
     [Tooltip("ScrollRect ของเนื้อหา (ไม่บังคับ) — เปิดเอกสารใหม่แล้วเลื่อนกลับขึ้นบนสุด")]
     [SerializeField] private ScrollRect readerScroll;
 
+    [Header("ฟอนต์เอกสาร (เว้นว่าง = ใช้ฟอนต์จากระบบภาษาเหมือนเดิม)")]
+    [Tooltip("ฟอนต์ชื่อเอกสาร (หน้ากลาง + หน้าอ่าน)")]
+    [SerializeField] private TMP_FontAsset docTitleFont;
+    [Tooltip("ฟอนต์เนื้อหาเอกสาร (ตัวอย่างข้อความ + หน้าอ่าน) — แนะนำฟอนต์ตัวบาง อ่านยาวไม่ล้าตา")]
+    [SerializeField] private TMP_FontAsset docBodyFont;
+    [Tooltip("ขนาดตัวอักษรเนื้อหาในหน้าอ่าน (0 = ใช้ค่าในซีน)")]
+    [SerializeField] private float readerBodySize = 0f;
+    [Tooltip("ระยะห่างบรรทัดเนื้อหาในหน้าอ่าน (TMP Line Spacing)")]
+    [SerializeField] private float readerLineSpacing = 8f;
+
+    [Header("กันข้อความล้นกรอบ")]
+    [Tooltip("ขนาดเล็กสุดที่ยอมย่อชื่อเอกสาร ก่อนตัดเป็น …")]
+    [SerializeField] private float titleMinSize = 14f;
+
     [Header("ข้อความตอนยังไม่มีเอกสาร")]
     [SerializeField] private GameObject emptyMessage;
 
@@ -77,7 +91,49 @@ public class DocumentPage : JournalPage
         if (readButton != null) readButton.onClick.AddListener(ReadSelected);
         if (detailThumbButton != null) detailThumbButton.onClick.AddListener(ReadSelected);
         if (readerPanel != null) readerPanel.HideImmediate();
+        FixTextLayout();
     }
+
+    /// <summary>
+    /// [2026-12-01] กันข้อความล้นกรอบ — ตั้งค่าจากโค้ด ไม่ต้องไล่แก้ในซีน
+    ///   • ชื่อเอกสาร: ขึ้นบรรทัดใหม่ได้ ≤2 บรรทัด · ย่อได้ถึง titleMinSize · ยาวกว่านั้นตัดเป็น …
+    ///   • ตัวอย่างข้อความ: เดิมห้ามขึ้นบรรทัดใหม่ → เนื้อหาทั้งก้อนกลายเป็นบรรทัดเดียวยาวเหยียด แล้วถูกย่อ/ตัดทิ้ง
+    ///     ตอนนี้ตัดคำขึ้นบรรทัดใหม่ตามกรอบ เกินกรอบ = …
+    /// </summary>
+    private void FixTextLayout()
+    {
+        FitTitle(detailTitle, 2);
+        FitTitle(readerTitle, 2);
+        if (detailPreview != null)
+        {
+            detailPreview.textWrappingMode = TextWrappingModes.Normal;
+            detailPreview.enableAutoSizing = false;
+            if (detailPreview.fontSize < 14f) detailPreview.fontSize = 14f;
+            detailPreview.overflowMode = TextOverflowModes.Ellipsis;
+        }
+        if (readerBody != null)
+        {
+            readerBody.textWrappingMode = TextWrappingModes.Normal;
+            readerBody.overflowMode = TextOverflowModes.Overflow;   // อยู่ใน ScrollRect — ยาวได้ เลื่อนอ่าน
+            if (readerBodySize > 0f) { readerBody.enableAutoSizing = false; readerBody.fontSize = readerBodySize; }
+            readerBody.lineSpacing = readerLineSpacing;
+        }
+    }
+
+    private void FitTitle(TMP_Text t, int maxLines)
+    {
+        if (t == null) return;
+        float max = Mathf.Max(t.fontSizeMax, t.fontSize);
+        t.textWrappingMode = TextWrappingModes.Normal;
+        t.enableAutoSizing = true;
+        t.fontSizeMax = max;
+        t.fontSizeMin = Mathf.Min(titleMinSize, max);
+        t.maxVisibleLines = maxLines;
+        t.overflowMode = TextOverflowModes.Ellipsis;
+    }
+
+    private TMP_FontAsset TitleFont => docTitleFont != null ? docTitleFont : locService?.GetFont(FontCategory.Header);
+    private TMP_FontAsset BodyFont => docBodyFont != null ? docBodyFont : locService?.GetFont(FontCategory.Default);
 
     private void OnEnable()
     {
@@ -262,7 +318,7 @@ public class DocumentPage : JournalPage
         if (detailTitle != null)
         {
             detailTitle.text = selectedDoc.Title;
-            if (locService != null) detailTitle.font = locService.GetFont(FontCategory.Header);
+            if (TitleFont != null) detailTitle.font = TitleFont;
         }
         if (detailThumb != null)
         {
@@ -273,7 +329,7 @@ public class DocumentPage : JournalPage
         if (detailPreview != null)
         {
             detailPreview.text = BuildPreview(selectedDoc.Body);
-            if (locService != null) detailPreview.font = locService.GetFont(FontCategory.Default);
+            if (BodyFont != null) detailPreview.font = BodyFont;
         }
     }
 
@@ -281,6 +337,9 @@ public class DocumentPage : JournalPage
     private string BuildPreview(string body)
     {
         if (string.IsNullOrEmpty(body)) return string.Empty;
+        // [2026-12-01] เนื้อหาใน CSV ขึ้นบรรทัดด้วย <br> ไม่ใช่ \n → เดิมทั้งก้อนนับเป็น "บรรทัดเดียว"
+        body = System.Text.RegularExpressions.Regex.Replace(body, @"<br\s*/?>", "\n", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        body = System.Text.RegularExpressions.Regex.Replace(body, @"<[^>]+>", "");   // ตัด tag อื่นทิ้ง (ตัวหนา/สี ฯลฯ) — ตัวอย่างไม่ต้องมี
         string[] lines = body.Split('\n');
         System.Text.StringBuilder sb = new System.Text.StringBuilder();
         int used = 0;
@@ -323,12 +382,12 @@ public class DocumentPage : JournalPage
         if (readerTitle != null)
         {
             readerTitle.text = doc.Title;
-            if (locService != null) readerTitle.font = locService.GetFont(FontCategory.Header);
+            if (TitleFont != null) readerTitle.font = TitleFont;
         }
         if (readerBody != null)
         {
             readerBody.text = doc.Body;
-            if (locService != null) readerBody.font = locService.GetFont(FontCategory.Default);
+            if (BodyFont != null) readerBody.font = BodyFont;
         }
         if (readerImage != null)
         {
