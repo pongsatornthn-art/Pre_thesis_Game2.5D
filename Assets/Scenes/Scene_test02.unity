@@ -121563,6 +121563,14 @@ MonoBehaviour:
   mainLight: {fileID: 0}
   lampsRoot: {fileID: 1390345282}
   fadeSeconds: 0.6
+  bossLightStyle: 0
+  ptsdCalmLampColor: {r: 1, g: 0.93, b: 0.82, a: 1}
+  ptsdCalmTintAmount: 0.8
+  bossRedColor: {r: 1, g: 0.08, b: 0.05, a: 1}
+  bossRedIntensityMul: 1.1
+  shortCircuitSeconds: 0.35
+  redHoldSeconds: 2
+  redFadeOutSeconds: 1.2
   randomFlickerEnabled: 0
   steadyFlickerLampsEnabled: 0
   bossOnSeconds: {x: 0.9, y: 0.35}
@@ -129483,6 +129491,11 @@ MonoBehaviour:
   pageDimAlpha: 0
   viewFadeSpeed: 6
   readerScroll: {fileID: 1159802517}
+  docTitleFont: {fileID: 0}
+  docBodyFont: {fileID: 0}
+  readerBodySize: 0
+  readerLineSpacing: 8
+  titleMinSize: 14
   emptyMessage: {fileID: 488125710}
 --- !u!114 &1500291539
 MonoBehaviour:
@@ -167965,7 +167978,7 @@ MonoBehaviour:
   baseSize: 40
   sizeMultiplier: 8
   lerpSpeed: 15
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 1, g: 1, b: 1, a: 0.5019608}
   focusColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   critReadyColor: {r: 1, g: 0.32, b: 0.28, a: 1}
   style: 2
@@ -167973,16 +167986,16 @@ MonoBehaviour:
   lineThickness: 2
   minGap: 3
   gapPerSpreadDegree: 1.2
-  showCenterDot: 1
-  centerDotSize: 2
+  showCenterDot: 0
+  centerDotSize: 0
   outline: 1
   outlineColor: {r: 0, g: 0, b: 0, a: 0.8}
-  circleIdleRadius: 28
+  circleIdleRadius: 25
   circleMinRadius: 6
   circleAimRadius: 26
   circleRadiusPerDegree: 3
-  circleThickness: 1.2
-  circleDotSize: 2.5
+  circleThickness: 0.2
+  circleDotSize: 0
   circleShadow: 1
   circleLerpSpeed: 12
 --- !u!4 &1957784561 stripped
