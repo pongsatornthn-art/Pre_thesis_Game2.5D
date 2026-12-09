@@ -12,8 +12,12 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class PuzzleBook : MonoBehaviour
 {
-    [Tooltip("เล่มที่ถูก (ดึงแล้วประตูลับเปิด)")]
+    [Tooltip("เล่มที่ถูก (ดึงแล้วประตูลับเปิด) — ใช้กับแบบเก่า 'เล่มเดียว' · ถ้าใช้ Latch Order ไม่ต้องติ๊ก")]
     public bool isCorrect = false;
+
+    [Tooltip("[2026-12-09 ห้องเอกสาร] ลำดับสลัก: 1, 2, 3 = ต้องดึงตามลำดับนี้ · 0 = เล่มหลอก (ดึงแล้วสลักดีดกลับหมด)\n" +
+             "ถ้ามีเล่มไหนตั้งเลขนี้ > 0 ปริศนาจะเปลี่ยนเป็นแบบ 'ดึงตามลำดับ' เอง")]
+    [Min(0)] public int latchOrder = 0;
 
     [Header("ท่าดึง")]
     [Tooltip("ทิศดึงออก — แกนของตัวหนังสือเอง (ลูกศรสีฟ้าตอนเลือกหนังสือ = Forward)")]
@@ -91,6 +95,32 @@ public class PuzzleBook : MonoBehaviour
         return success;
     }
 
+    /// <summary>[2026-12-09] ดึงออก แล้วสั่งเองว่าให้ค้าง (stay) หรือเลื่อนกลับ — ใช้กับแบบดึงตามลำดับ</summary>
+    public void PullAs(AudioSource audio, bool stay)
+    {
+        if (anim != null || IsPulled) return;
+        if (highlight != null) highlight.SetHighlighted(false);
+        if (audio != null && pullSound != null) audio.PlayOneShot(pullSound);
+        anim = StartCoroutine(PullRoutine(audio, stay));
+    }
+
+    /// <summary>[2026-12-09] สลักดีดกลับ — เล่มที่ค้างอยู่เลื่อนกลับเข้าชั้น (รอ delay วินาทีก่อน)</summary>
+    public void SnapBack(AudioSource audio, float delay)
+    {
+        if (!IsPulled && anim == null) return;
+        if (anim != null) StopCoroutine(anim);
+        anim = StartCoroutine(SnapBackRoutine(audio, delay));
+    }
+
+    private IEnumerator SnapBackRoutine(AudioSource audio, float delay)
+    {
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        IsPulled = false;
+        if (audio != null && returnSound != null) audio.PlayOneShot(returnSound);
+        yield return Animate(0f);
+        anim = null;
+    }
+
     /// <summary>โหลดเซฟ: เล่มที่ถูกถูกดึงไปแล้ว → วางท่าดึงออกทันที</summary>
     public void SetPulledInstant()
     {
@@ -141,10 +171,11 @@ public class PuzzleBook : MonoBehaviour
 #if UNITY_EDITOR
     private void OnDrawGizmosSelected()
     {
-        Gizmos.color = isCorrect ? Color.green : Color.yellow;
+        Gizmos.color = (isCorrect || latchOrder > 0) ? Color.green : Color.yellow;
         Vector3 d = transform.TransformDirection(pullDirection.normalized) * Mathf.Max(pullDistance, 0.05f);
         Gizmos.DrawLine(transform.position, transform.position + d * 2f);
         Gizmos.DrawWireSphere(transform.position + d * 2f, 0.02f);
+        if (latchOrder > 0) UnityEditor.Handles.Label(transform.position + d * 2f, "สลัก " + latchOrder);
     }
 #endif
 }

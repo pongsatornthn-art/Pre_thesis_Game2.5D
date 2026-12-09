@@ -7,6 +7,12 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 /// <summary>
+/// [2026-12-09] ห้องเอกสาร (Archive Room Puzzle) — แบบ "ดึง 3 เล่มตามลำดับ" (ตั้ง Latch Order 1/2/3 ที่ PuzzleBook)
+///   ตรวจรอยเลื่อนประตู (Required Clue) → อ่านกระดาษบนเครื่องพิมพ์ดีด (PuzzleNote) → ดึงสลัก 1 → 2 → 3
+///   ผิดลำดับ/เล่มหลอก = สลักที่ปลดแล้วดีดกลับหมด เริ่มใหม่ · ยังไม่ตรวจรอยเลื่อน = เล่มสุดท้ายติดแน่น ดึงไม่ออก
+///   บทพูดในใจ 4 จุด ขึ้นเป็นซับไตเติลล่างจอ (ข้อความแก้ได้ในหมวด "บทพูด")
+///   ไม่มีเล่มไหนตั้ง Latch Order = ใช้แบบเก่า "เล่มถูกเล่มเดียว" เหมือนเดิมทุกอย่าง
+///
 /// [2026-11-22] ปริศนาห้องหนังสือ (ห้องสุดท้าย) — ดึงหนังสือถูกเล่ม → ประตูลับเปิด
 ///
 /// เล่นยังไง: เดินเข้าจุด กด E → เข้ามุมกล้องปริศนา (ตัวผู้เล่นหายจากจอ)
@@ -37,6 +43,25 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     [Tooltip("พิมพ์รายชื่อกำแพงที่ระบบดูแลลง Console ตอนเข้าปริศนา (ไว้เช็กว่าเจอกำแพงไหนบ้าง)")]
     public bool logWalls = true;
 
+    [Header("เดินเปลี่ยนมุม (2026-12-09) — แทนการตัดภาพแบบกล้องวงจรปิด")]
+    [Tooltip("เปิด = กด A/D แล้วกล้องค่อยๆ เดินไปมุมถัดไปเหมือนคนเดิน · ปิด = ตัดภาพทันทีแบบเดิม")]
+    public bool walkBetweenViews = true;
+    [Tooltip("ความเร็วเดิน (เมตร/วินาที) — ระยะไกล = ใช้เวลานานขึ้น")]
+    [Min(0.1f)] public float walkSpeed = 2.6f;
+    [Tooltip("เวลาสั้นสุด/ยาวสุดต่อการเดิน 1 ครั้ง (วินาที)")]
+    public Vector2 walkTimeRange = new Vector2(0.55f, 1.4f);
+    [Tooltip("หันหัวนำหน้าตัว (0 = หันพร้อมเดิน · 1 = หันเสร็จก่อนแล้วค่อยเดิน)")]
+    [Range(0f, 1f)] public float turnLead = 0.35f;
+    [Tooltip("หัวกระเพื่อมขึ้นลงตามก้าว (เมตร)")]
+    [Min(0f)] public float headBob = 0.035f;
+    [Tooltip("ก้าวต่อเมตร")]
+    [Min(0.1f)] public float stepsPerMeter = 1.6f;
+    [Tooltip("ตัวเอียงซ้ายขวาตามก้าว (องศา)")]
+    [Min(0f)] public float stepSway = 0.8f;
+    [Tooltip("เสียงฝีเท้า (สุ่มเล่นทุกก้าว เว้นว่างได้)")]
+    public AudioClip[] footstepSounds;
+    [Range(0f, 1f)] public float footstepVolume = 0.5f;
+
     [Header("หนังสือ / ประตูลับ")]
     [Tooltip("เว้นว่าง = หา PuzzleBook ใต้ Books Root (ถ้าไม่ใส่ Root = ทั้งฉาก)")]
     public PuzzleBook[] books;
@@ -56,6 +81,40 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     public float exitDelayAfterSolve = 1.5f;
     [Tooltip("แก้ได้แล้ว: สลับไปมุมกล้องนี้ให้เห็นประตูลับเปิด (-1 = อยู่มุมเดิม)")]
     public int showPassageView = -1;
+
+    [Header("ห้องเอกสาร — สลัก 3 ชั้น (2026-12-09)")]
+    [Tooltip("เสียง 'แกร๊ก' ตอนปลดสลักแต่ละตัว (ช่อง 0 = สลัก 1, ช่อง 1 = สลัก 2 …) · สลักสุดท้ายใช้ Solved Sound")]
+    public AudioClip[] latchSounds;
+    [Tooltip("เสียงสลักทั้งหมดดีดกลับ (ดึงผิดลำดับ)")]
+    public AudioClip snapBackSound;
+    [Tooltip("ยังไม่ได้คลิกตรวจ Required Clue = เล่มสุดท้ายติดแน่น ดึงไม่ออก (ขึ้นบทพูด 'ติดแน่น')")]
+    public bool lastLatchNeedsClue = true;
+    [Tooltip("กระดาษบนเครื่องพิมพ์ดีด (เว้นว่าง = หาจากที่คลิกเจอเอง)")]
+    public PuzzleNote note;
+
+    [Header("บทพูดในใจ (ซับไตเติลล่างจอ) — Key ว่าง = ใช้ข้อความที่พิมพ์ไว้")]
+    public PuzzleLine lineStuck = new PuzzleLine
+    {
+        thai = "หนังสือปกสีแดงเล่มนี้ติดแน่นผิดปกติ... เหมือนมันถูกยึดไว้กับกลไกอะไรบางอย่าง",
+        english = "This red-bound book is unusually stuck... It feels like it's anchored to some kind of mechanism."
+    };
+    public PuzzleLine lineInspectDoor = new PuzzleLine
+    {
+        thai = "มีร่องรอยการเลื่อนของผนังตรงนี้... ด้านหลังมีสลักเหล็กขัดอยู่ 3 ตัว ถ้าไม่ปลดออกตามลำดับ ประตูไม่มีทางขยับแน่",
+        english = "There are sliding tracks along the wall here... Three iron latches are holding it shut from behind. If I don't release them in the right order, this door won't budge."
+    };
+    public PuzzleLine lineWrongOrder = new PuzzleLine
+    {
+        thai = "เสียงสลักดีดกลับไปล็อกเหมือนเดิม... ฉันต้องอ่านบันทึกบนเครื่องพิมพ์ดีดให้ละเอียดกว่านี้",
+        english = "The latches just snapped back into place... I need to read that memo on the typewriter more carefully."
+    };
+    public PuzzleLine lineSolved = new PuzzleLine
+    {
+        thai = "เสียงกลไกปลดล็อกแล้ว... ทางลับหลังผนังเปิดออกแล้วสินะ",
+        english = "The mechanism finally unlocked... So the secret passage behind the wall is open now."
+    };
+    [Tooltip("ซับไตเติลค้างกี่วินาที (+ ตามความยาวข้อความ)")]
+    [Min(0.5f)] public float lineSeconds = 3.5f;
 
     [Header("เงื่อนไขก่อนเปิด (นา 2026-11-24)")]
     [Tooltip("จุดที่ต้องคลิกสังเกตก่อน (รอยลากหน้าชั้น) — ยังไม่คลิก = ดึงเล่มถูกก็ไม่เปิด · เว้นว่าง = ไม่มีเงื่อนไข (แบบเดิม)")]
@@ -85,6 +144,39 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     public bool IsSolved { get; private set; }
     public bool IsActive { get; private set; }
 
+    [System.Serializable]
+    public class PuzzleLine
+    {
+        [Tooltip("Key ใน LocalizationData.csv (เว้นว่างได้)")] public string key;
+        [TextArea(2, 4)] public string thai;
+        [TextArea(2, 4)] public string english;
+        public string Text => PuzzleNote.Pick(key, thai, english);
+    }
+
+    // สลักตามลำดับ
+    private int latchProgress;
+    private readonly List<PuzzleBook> latchedBooks = new List<PuzzleBook>();
+    private PuzzleNote hoveredNote;
+    private bool noteOpen;
+    private float noteOpenedAt;
+    private GameObject noteRoot;
+    private TextMeshProUGUI noteTitle, noteBody;
+    private GameObject subRoot;
+    private TextMeshProUGUI subText;
+    private CanvasGroup subGroup;
+    private Coroutine subRoutine;
+
+    private int LatchCount
+    {
+        get
+        {
+            int n = 0;
+            if (books != null) foreach (PuzzleBook b in books) if (b != null && b.latchOrder > n) n = b.latchOrder;
+            return n;
+        }
+    }
+    private bool SequenceMode => LatchCount > 0;
+
     private int viewIndex;
     private bool playerNear;
     private PuzzleBook hovered;
@@ -92,6 +184,14 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     private bool solving;
     private GameObject hintRoot;
     private TextMeshProUGUI counterText;
+
+    // เดินเปลี่ยนมุม
+    private Vector3[] homePos;
+    private Quaternion[] homeRot;
+    private Coroutine walkRoutine;
+    private int walkingView = -1;
+    /// <summary>กำลังเดินไปมุมถัดไป — ระหว่างนี้ชี้/คลิกหนังสือไม่ได้</summary>
+    public bool IsWalking => walkRoutine != null;
 
     private void Awake()
     {
@@ -101,6 +201,10 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
             books = booksRoot != null ? booksRoot.GetComponentsInChildren<PuzzleBook>(true)
                                       : FindObjectsByType<PuzzleBook>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (GameObject v in views) if (v != null) v.SetActive(false);
+        homePos = new Vector3[views.Length];
+        homeRot = new Quaternion[views.Length];
+        for (int i = 0; i < views.Length; i++)
+            if (views[i] != null) { homePos[i] = views[i].transform.position; homeRot[i] = views[i].transform.rotation; }
         if (showHints) BuildHints();
     }
 
@@ -127,10 +231,20 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
 
         if (solving) return; // แก้เสร็จแล้ว กำลังเล่นลำดับจบ — ไม่รับปุ่ม
 
+        if (noteOpen)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) { EscapeGuard.MarkHandled(); CloseNote(); }
+            else if (Time.unscaledTime - noteOpenedAt > 0.25f &&
+                     (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space)))
+                CloseNote();
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.Escape)) { EscapeGuard.MarkHandled(); Exit(); return; }
         if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SwitchView(-1);
         else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SwitchView(1);
 
+        if (IsWalking) { SetHover(null); SetClueHover(null); SetNoteHover(null); return; }
         UpdateHoverAndClick();
     }
 
@@ -157,10 +271,13 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     public void Exit()
     {
         if (!IsActive) return;
+        StopWalk();
         IsActive = false;
         solving = false;
         SetHover(null);
         SetClueHover(null);   // [นา 2026-11-24]
+        SetNoteHover(null);
+        CloseNote();
         SetHintsVisible(false);
         FirstPersonModeController fp = FirstPersonModeController.Instance;
         if (fp != null) fp.ExitMode();
@@ -180,8 +297,100 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         if (ValidViewCount() <= 1) return;
         int next = NextValid(viewIndex, dir);
         if (next == viewIndex) return;
-        ShowView(next);
+        if (walkBetweenViews) WalkToView(next);
+        else ShowView(next);
         if (switchViewSound != null) audioSource.PlayOneShot(switchViewSound);
+    }
+
+    /// <summary>
+    /// เดินจากมุมปัจจุบันไปมุมใหม่: เปิดกล้องมุมใหม่ แต่ยกไปวางตรงตำแหน่ง/ทิศของกล้องเดิมก่อน
+    /// แล้วค่อยๆ เลื่อน + หันไปที่เดิมของมันเอง (มีหัวกระเพื่อมตามก้าว + เสียงฝีเท้า)
+    /// กดซ้ำระหว่างเดิน = เลี้ยวไปมุมถัดไปต่อจากจุดที่ยืนอยู่ตอนนั้นเลย
+    /// </summary>
+    private void WalkToView(int next)
+    {
+        Transform from = views[viewIndex].transform;
+        Vector3 p0 = from.position;
+        Quaternion r0 = from.rotation;
+        Camera c0 = from.GetComponentInChildren<Camera>();
+        float fov0 = c0 != null ? c0.fieldOfView : 60f;
+
+        if (walkRoutine != null) StopCoroutine(walkRoutine);
+        walkRoutine = null;
+        ResetViewPose(viewIndex);
+
+        ShowView(next);
+        walkingView = next;
+        walkRoutine = StartCoroutine(WalkRoutine(next, p0, r0, fov0));
+    }
+
+    private IEnumerator WalkRoutine(int index, Vector3 p0, Quaternion r0, float fov0)
+    {
+        Transform t = views[index].transform;
+        Camera cam = t.GetComponentInChildren<Camera>();
+        float fov1 = cam != null ? cam.fieldOfView : 60f;
+        Vector3 p1 = homePos[index];
+        Quaternion r1 = homeRot[index];
+
+        Vector3 flat = p1 - p0; flat.y = 0f;
+        float dist = flat.magnitude;
+        float angle = Quaternion.Angle(r0, r1);
+        // เวลา: ตามระยะเดิน แต่ถ้าแค่หันตัวอยู่กับที่ก็ยังใช้เวลานิดนึง
+        float dur = Mathf.Clamp(Mathf.Max(dist / walkSpeed, angle / 220f), walkTimeRange.x, walkTimeRange.y);
+        float steps = Mathf.Max(1f, Mathf.Round(dist * stepsPerMeter));
+        int lastStep = 0;
+
+        float e = 0f;
+        while (e < dur)
+        {
+            e += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(e / dur);
+            float move = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((u - turnLead * 0.3f) / (1f - turnLead * 0.3f)));   // ตัวออกเดินช้ากว่าหัวนิดนึง
+            float turn = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u / Mathf.Lerp(1f, 0.55f, turnLead)));          // หัวหันนำ
+
+            // ก้าว: กระเพื่อมขึ้นลง 2 ครั้งต่อรอบ sin · ค่อยๆ หายตอนเริ่ม/จบ
+            float walkAmt = Mathf.Sin(move * Mathf.PI);
+            float phase = move * steps * Mathf.PI;
+            float bob = Mathf.Abs(Mathf.Sin(phase)) * headBob * walkAmt * (dist > 0.2f ? 1f : 0f);
+            float sway = Mathf.Sin(phase) * stepSway * walkAmt * (dist > 0.2f ? 1f : 0f);
+
+            t.position = Vector3.Lerp(p0, p1, move) + Vector3.up * (bob - headBob * 0.5f * walkAmt);
+            t.rotation = Quaternion.Slerp(r0, r1, turn) * Quaternion.Euler(0f, 0f, sway);
+            if (cam != null) cam.fieldOfView = Mathf.Lerp(fov0, fov1, turn);
+
+            int step = Mathf.FloorToInt(move * steps);   // หัวต่ำสุด = เท้าแตะพื้น = 1 ก้าว
+            if (step > lastStep && step <= steps)
+            {
+                lastStep = step;
+                if (footstepSounds != null && footstepSounds.Length > 0 && dist > 0.2f)
+                {
+                    AudioClip clip = footstepSounds[Random.Range(0, footstepSounds.Length)];
+                    if (clip != null) audioSource.PlayOneShot(clip, footstepVolume);
+                }
+            }
+            yield return null;
+        }
+
+        t.position = p1;
+        t.rotation = r1;
+        if (cam != null) cam.fieldOfView = fov1;
+        walkRoutine = null;
+        walkingView = -1;
+    }
+
+    /// <summary>คืนกล้องมุมนั้นกลับที่เดิมของมัน (กันค้างกลางทางตอนโดนตัดการเดิน/ออกจากปริศนา)</summary>
+    private void ResetViewPose(int index)
+    {
+        if (homePos == null || index < 0 || index >= views.Length || views[index] == null) return;
+        views[index].transform.SetPositionAndRotation(homePos[index], homeRot[index]);
+    }
+
+    private void StopWalk()
+    {
+        if (walkRoutine != null) StopCoroutine(walkRoutine);
+        walkRoutine = null;
+        if (walkingView >= 0) ResetViewPose(walkingView);
+        walkingView = -1;
     }
 
     private void ShowView(int index)
@@ -221,37 +430,257 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         Camera cam = views[viewIndex] != null ? views[viewIndex].GetComponentInChildren<Camera>() : null;
         PuzzleBook hit = null;
         PuzzleClue clueHit = null;   // [นา 2026-11-24]
+        PuzzleNote noteHit = null;   // [2026-12-09]
         if (cam != null)
         {
-            // ยิงทะลุทุกอย่าง แล้วเอาหนังสือที่ใกล้สุด — หนังสือเสียบอยู่ในชั้น กล่องชนของตู้หนังสือจะบังถ้าใช้ Raycast ธรรมดา
+            // ยิงทะลุทุกอย่าง แล้วเอาของที่ใกล้กล้องสุด — หนังสือเสียบอยู่ในชั้น กล่องชนของตู้หนังสือจะบังถ้าใช้ Raycast ธรรมดา
             Ray ray = cam.ScreenPointToRay(Input.mousePosition);
             RaycastHit[] hits = Physics.RaycastAll(ray, 50f, ~0, QueryTriggerInteraction.Collide);
-            float best = float.MaxValue, bestClue = float.MaxValue;
+            float best = float.MaxValue;
             foreach (RaycastHit h in hits)
             {
+                if (h.distance >= best) continue;
                 PuzzleBook b = h.collider.GetComponentInParent<PuzzleBook>();
-                if (b != null && h.distance < best) { best = h.distance; hit = b; }
-                PuzzleClue c = h.collider.GetComponentInParent<PuzzleClue>();
-                if (c != null && h.distance < bestClue) { bestClue = h.distance; clueHit = c; }
+                PuzzleClue c = b == null ? h.collider.GetComponentInParent<PuzzleClue>() : null;
+                PuzzleNote n = b == null && c == null ? h.collider.GetComponentInParent<PuzzleNote>() : null;
+                if (b == null && c == null && n == null) continue;
+                best = h.distance; hit = b; clueHit = c; noteHit = n;
             }
-            if (hit != null && clueHit != null) { if (bestClue < best) hit = null; else clueHit = null; }   // เอาอันที่ใกล้กล้องกว่า
         }
         SetHover(hit);
         SetClueHover(clueHit);
+        SetNoteHover(noteHit);
 
-        if (clueHit != null && Input.GetMouseButtonDown(0)) { clueHit.Inspect(audioSource); return; }
+        if (!Input.GetMouseButtonDown(0)) return;
 
-        if (hit != null && Input.GetMouseButtonDown(0) && !hit.IsBusy && !hit.IsPulled)
+        if (noteHit != null) { OpenNote(noteHit); return; }
+
+        if (clueHit != null)
         {
-            bool locked = requiredClue != null && !requiredClue.Inspected;   // [นา 2026-11-24] ยังไม่สังเกตรอยลาก = เล่มถูกก็ไม่เปิด
-            bool correct = hit.Pull(audioSource, locked);
-            if (correct) Solve(hit);
+            bool first = clueHit.Inspect(audioSource);
+            if (first && SequenceMode && clueHit == requiredClue) Say(lineInspectDoor);
+            return;
+        }
+
+        if (hit == null || hit.IsBusy || hit.IsPulled) return;
+
+        if (SequenceMode) { ClickLatchBook(hit); return; }
+
+        bool locked = requiredClue != null && !requiredClue.Inspected;   // [นา 2026-11-24] ยังไม่สังเกตรอยลาก = เล่มถูกก็ไม่เปิด
+        bool correct = hit.Pull(audioSource, locked);
+        if (correct) Solve(hit);
+        else
+        {
+            if (wrongSound != null) audioSource.PlayOneShot(wrongSound);
+            onWrongBook?.Invoke();
+        }
+    }
+
+    // ───────── สลัก 3 ชั้น (ห้องเอกสาร) ─────────
+    private void ClickLatchBook(PuzzleBook book)
+    {
+        int last = LatchCount;
+
+        // เล่มสุดท้าย (ปกแดง) ก่อนตรวจรอยเลื่อนประตู = ติดแน่น — ไม่นับว่าผิด ไม่รีเซ็ต
+        if (book.latchOrder == last && lastLatchNeedsClue && requiredClue != null && !requiredClue.Inspected)
+        {
+            book.PullAs(audioSource, false);
+            Say(lineStuck);
+            return;
+        }
+
+        if (book.latchOrder > 0 && book.latchOrder == latchProgress + 1)
+        {
+            book.PullAs(audioSource, true);
+            latchedBooks.Add(book);
+            latchProgress++;
+            if (latchProgress >= last) Solve(book);
             else
             {
-                if (wrongSound != null) audioSource.PlayOneShot(wrongSound);
-                onWrongBook?.Invoke();
+                AudioClip clip = latchSounds != null && latchProgress - 1 < latchSounds.Length ? latchSounds[latchProgress - 1] : null;
+                if (clip != null) StartCoroutine(PlayLater(clip, book.pullSeconds));
             }
+            return;
         }
+
+        // ผิดลำดับ / เล่มหลอก → สลักที่ปลดไว้ดีดกลับหมด
+        book.PullAs(audioSource, false);
+        float back = book.pullSeconds + book.wrongHoldSeconds;
+        foreach (PuzzleBook b in latchedBooks) if (b != null) b.SnapBack(audioSource, back);
+        latchedBooks.Clear();
+        latchProgress = 0;
+        if (snapBackSound != null) StartCoroutine(PlayLater(snapBackSound, back));
+        if (wrongSound != null) audioSource.PlayOneShot(wrongSound);
+        Say(lineWrongOrder);
+        onWrongBook?.Invoke();
+    }
+
+    private IEnumerator PlayLater(AudioClip clip, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        if (clip != null) audioSource.PlayOneShot(clip);
+    }
+
+    private void SetNoteHover(PuzzleNote n)
+    {
+        if (hoveredNote == n) return;
+        if (hoveredNote != null) hoveredNote.SetHovered(false);
+        hoveredNote = n;
+        if (hoveredNote != null) hoveredNote.SetHovered(true);
+    }
+
+    // ───────── หน้าอ่านกระดาษ ─────────
+    private void OpenNote(PuzzleNote n)
+    {
+        if (n == null) return;
+        if (noteRoot == null) BuildNoteUI();
+        SetHover(null); SetClueHover(null); SetNoteHover(null);
+        ILocalizationService loc = ServiceLocator.GetOptional<ILocalizationService>();
+        TMP_FontAsset title = loc?.GetFont(FontCategory.Header);
+        TMP_FontAsset body = loc?.GetFont(FontCategory.Default);
+        if (title != null) noteTitle.font = title; else if (hintFont != null) noteTitle.font = hintFont;
+        if (body != null) noteBody.font = body; else if (hintFont != null) noteBody.font = hintFont;
+        noteTitle.text = n.Title;
+        noteBody.text = n.Body;
+        n.MarkRead(audioSource);
+        noteRoot.SetActive(true);
+        noteOpen = true;
+        noteOpenedAt = Time.unscaledTime;
+    }
+
+    private void CloseNote()
+    {
+        noteOpen = false;
+        if (noteRoot != null) noteRoot.SetActive(false);
+    }
+
+    private void BuildNoteUI()
+    {
+        noteRoot = new GameObject("BookshelfPuzzle_Note", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        noteRoot.transform.SetParent(transform, false);
+        Canvas c = noteRoot.GetComponent<Canvas>();
+        c.renderMode = RenderMode.ScreenSpaceOverlay;
+        c.sortingOrder = 60;
+        CanvasScaler cs = noteRoot.GetComponent<CanvasScaler>();
+        cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        cs.referenceResolution = new Vector2(1920, 1080);
+        cs.matchWidthOrHeight = 0.5f;
+
+        Image dim = MakeImage(noteRoot.transform, "Dim", new Color(0f, 0f, 0f, 0.7f));
+        Stretch((RectTransform)dim.transform, Vector2.zero, Vector2.one);
+
+        Image paper = MakeImage(noteRoot.transform, "Paper", new Color(0.93f, 0.9f, 0.82f, 1f));
+        RectTransform pr = (RectTransform)paper.transform;
+        pr.anchorMin = pr.anchorMax = new Vector2(0.5f, 0.5f);
+        pr.sizeDelta = new Vector2(1000f, 860f);
+
+        noteTitle = MakeText(pr, "Title", 40, TextAlignmentOptions.Top, new Color(0.15f, 0.12f, 0.1f));
+        RectTransform tr = noteTitle.rectTransform;
+        tr.anchorMin = new Vector2(0f, 1f); tr.anchorMax = new Vector2(1f, 1f); tr.pivot = new Vector2(0.5f, 1f);
+        tr.offsetMin = new Vector2(70f, -140f); tr.offsetMax = new Vector2(-70f, -50f);
+        noteTitle.enableAutoSizing = true; noteTitle.fontSizeMin = 24; noteTitle.fontSizeMax = 40;
+
+        noteBody = MakeText(pr, "Body", 27, TextAlignmentOptions.TopLeft, new Color(0.15f, 0.12f, 0.1f));
+        RectTransform br = noteBody.rectTransform;
+        br.anchorMin = Vector2.zero; br.anchorMax = Vector2.one;
+        br.offsetMin = new Vector2(70f, 90f); br.offsetMax = new Vector2(-70f, -160f);
+        noteBody.enableAutoSizing = true; noteBody.fontSizeMin = 18; noteBody.fontSizeMax = 27;
+        noteBody.lineSpacing = 10f;
+
+        TextMeshProUGUI close = MakeText(pr, "Close", 22, TextAlignmentOptions.Bottom, new Color(0.3f, 0.26f, 0.22f, 0.8f));
+        RectTransform cr = close.rectTransform;
+        cr.anchorMin = new Vector2(0f, 0f); cr.anchorMax = new Vector2(1f, 0f); cr.pivot = new Vector2(0.5f, 0f);
+        cr.offsetMin = new Vector2(40f, 30f); cr.offsetMax = new Vector2(-40f, 70f);
+        close.text = PuzzleNote.Pick(null, "คลิก หรือ ESC เพื่อปิด", "Click or ESC to close");
+        if (hintFont != null) close.font = hintFont;
+
+        noteRoot.SetActive(false);
+    }
+
+    private static Image MakeImage(Transform parent, string n, Color col)
+    {
+        GameObject go = new GameObject(n, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        Image img = go.GetComponent<Image>();
+        img.color = col;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    private static void Stretch(RectTransform rt, Vector2 min, Vector2 max)
+    {
+        rt.anchorMin = min; rt.anchorMax = max; rt.offsetMin = rt.offsetMax = Vector2.zero;
+    }
+
+    private TextMeshProUGUI MakeText(Transform parent, string n, float size, TextAlignmentOptions align, Color col)
+    {
+        GameObject go = new GameObject(n, typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+        TextMeshProUGUI t = go.GetComponent<TextMeshProUGUI>();
+        t.fontSize = size;
+        t.alignment = align;
+        t.color = col;
+        t.raycastTarget = false;
+        t.textWrappingMode = TextWrappingModes.Normal;
+        t.overflowMode = TextOverflowModes.Ellipsis;
+        if (hintFont != null) t.font = hintFont;
+        return t;
+    }
+
+    // ───────── ซับไตเติลบทพูดในใจ ─────────
+    private void Say(PuzzleLine line)
+    {
+        if (line == null) return;
+        string text = line.Text;
+        if (string.IsNullOrEmpty(text)) return;
+        if (subRoot == null) BuildSubtitle();
+        ILocalizationService loc = ServiceLocator.GetOptional<ILocalizationService>();
+        TMP_FontAsset f = loc?.GetFont(FontCategory.Dialog);
+        if (f != null) subText.font = f;
+        subText.text = text;
+        if (subRoutine != null) StopCoroutine(subRoutine);
+        subRoutine = StartCoroutine(SubtitleRoutine(lineSeconds + text.Length * 0.03f));
+    }
+
+    private IEnumerator SubtitleRoutine(float hold)
+    {
+        subRoot.SetActive(true);
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.2f) { subGroup.alpha = t; yield return null; }
+        subGroup.alpha = 1f;
+        yield return new WaitForSecondsRealtime(hold);
+        for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.4f) { subGroup.alpha = t; yield return null; }
+        subGroup.alpha = 0f;
+        subRoot.SetActive(false);
+        subRoutine = null;
+    }
+
+    private void BuildSubtitle()
+    {
+        subRoot = new GameObject("BookshelfPuzzle_Subtitle", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
+        subRoot.transform.SetParent(transform, false);
+        Canvas c = subRoot.GetComponent<Canvas>();
+        c.renderMode = RenderMode.ScreenSpaceOverlay;
+        c.sortingOrder = 55;
+        CanvasScaler cs = subRoot.GetComponent<CanvasScaler>();
+        cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        cs.referenceResolution = new Vector2(1920, 1080);
+        cs.matchWidthOrHeight = 0.5f;
+        subGroup = subRoot.GetComponent<CanvasGroup>();
+        subGroup.blocksRaycasts = false;
+
+        Image bg = MakeImage(subRoot.transform, "Back", new Color(0f, 0f, 0f, 0.55f));
+        RectTransform br = (RectTransform)bg.transform;
+        br.anchorMin = br.anchorMax = new Vector2(0.5f, 0f);
+        br.pivot = new Vector2(0.5f, 0f);
+        br.anchoredPosition = new Vector2(0f, 90f);
+        br.sizeDelta = new Vector2(1500f, 130f);
+
+        subText = MakeText(br, "Text", 32, TextAlignmentOptions.Center, Color.white);
+        Stretch(subText.rectTransform, Vector2.zero, Vector2.one);
+        subText.rectTransform.offsetMin = new Vector2(40f, 12f);
+        subText.rectTransform.offsetMax = new Vector2(-40f, -12f);
+        subText.enableAutoSizing = true; subText.fontSizeMin = 20; subText.fontSizeMax = 32;
+        subRoot.SetActive(false);
     }
 
     private PuzzleClue hoveredClue;
@@ -275,7 +704,10 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     {
         IsSolved = true;
         SetHover(null);
+        SetNoteHover(null);
+        CloseNote();
         if (solvedSound != null) audioSource.PlayOneShot(solvedSound);
+        if (SequenceMode) Say(lineSolved);
         if (passage != null) passage.Open();
         else if (solvedCutscene == null) Debug.LogWarning("[BookshelfPuzzle] ยังไม่ได้ใส่ประตูลับ (Passage) หรือคัตซีน (Solved Cutscene)", this);
 
@@ -287,7 +719,7 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         }
         onSolved?.Invoke();
 
-        if (showPassageView >= 0 && showPassageView < views.Length && views[showPassageView] != null) ShowView(showPassageView);
+        if (showPassageView >= 0 && showPassageView < views.Length && views[showPassageView] != null) { StopWalk(); ShowView(showPassageView); }
         SetHintsVisible(false);
         solving = true;
         StartCoroutine(SolvedSequence());
@@ -334,7 +766,7 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
             solvedCutscene.time = solvedCutscene.duration;
             solvedCutscene.Evaluate();
         }
-        if (books != null) foreach (PuzzleBook b in books) if (b != null && b.isCorrect) b.SetPulledInstant();
+        if (books != null) foreach (PuzzleBook b in books) if (b != null && (b.isCorrect || b.latchOrder > 0)) b.SetPulledInstant();
     }
 
     // ───────── ป้ายปุ่ม ─────────
