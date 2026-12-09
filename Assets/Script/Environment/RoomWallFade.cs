@@ -63,6 +63,13 @@ public static class WallShadowKeeper
         r.enabled = true;
     }
 
+    /// <summary>ตอนนี้มี Trigger สั่งซ่อนกำแพงนี้อยู่ไหม (HiddenGeometryReveal ใช้ตอนคืนค่าหลังออกมุมปริศนา)</summary>
+    public static bool IsHidden(Renderer r) => r != null && hideCount.TryGetValue(r, out int n) && n > 0;
+
+    /// <summary>โหมดเงาเดิมของกำแพง (ก่อนถูกซ่อน)</summary>
+    public static ShadowCastingMode OriginalMode(Renderer r, ShadowCastingMode fallback) =>
+        r != null && original.TryGetValue(r, out ShadowCastingMode m) ? m : fallback;
+
     /// <summary>บังคับโชว์ (ล้างตัวนับ) — ใช้ตอนเฟดกลับมาทึบ</summary>
     public static void ForceShow(Renderer r)
     {

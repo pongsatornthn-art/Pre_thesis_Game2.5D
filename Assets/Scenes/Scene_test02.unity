@@ -61535,7 +61535,7 @@ MonoBehaviour:
   struggleCamera: {fileID: 690376367}
   playerStandPoint: {fileID: 1869226046}
   pushControl: 1
-  toggleControlKey: 289
+  toggleControlKey: 0
   pushSpeedMode: 0
   fairFullSpeed: 10
   fairDeadzone: 2
@@ -127164,7 +127164,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cbff56815798e74d88bcf88521c46b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isCorrect: 1
+  isCorrect: 0
+  latchOrder: 0
   pullDirection: {x: -1, y: 0, z: 0}
   pullDistance: 0.12
   hoverAmount: 0.2
@@ -151723,6 +151724,15 @@ MonoBehaviour:
   extraObjectsToShow:
   - {fileID: 0}
   logWalls: 1
+  walkBetweenViews: 1
+  walkSpeed: 2.6
+  walkTimeRange: {x: 0.55, y: 1.4}
+  turnLead: 0.35
+  headBob: 0.035
+  stepsPerMeter: 1.6
+  stepSway: 0.8
+  footstepSounds: []
+  footstepVolume: 0.5
   books: []
   booksRoot: {fileID: 0}
   passage: {fileID: 0}
@@ -151731,6 +151741,38 @@ MonoBehaviour:
   restoreCutsceneEndOnLoad: 1
   exitDelayAfterSolve: 1.5
   showPassageView: -1
+  latchSounds: []
+  snapBackSound: {fileID: 0}
+  lastLatchNeedsClue: 1
+  note: {fileID: 0}
+  lineStuck:
+    key: 
+    thai: "\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E1B\u0E01\u0E2A\u0E35\u0E41\u0E14\u0E07\u0E40\u0E25\u0E48\u0E21\u0E19\u0E35\u0E49\u0E15\u0E34\u0E14\u0E41\u0E19\u0E48\u0E19\u0E1C\u0E34\u0E14\u0E1B\u0E01\u0E15\u0E34...
+      \u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E21\u0E31\u0E19\u0E16\u0E39\u0E01\u0E22\u0E36\u0E14\u0E44\u0E27\u0E49\u0E01\u0E31\u0E1A\u0E01\u0E25\u0E44\u0E01\u0E2D\u0E30\u0E44\u0E23\u0E1A\u0E32\u0E07\u0E2D\u0E22\u0E48\u0E32\u0E07"
+    english: This red-bound book is unusually stuck... It feels like it's anchored
+      to some kind of mechanism.
+  lineInspectDoor:
+    key: 
+    thai: "\u0E21\u0E35\u0E23\u0E48\u0E2D\u0E07\u0E23\u0E2D\u0E22\u0E01\u0E32\u0E23\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E02\u0E2D\u0E07\u0E1C\u0E19\u0E31\u0E07\u0E15\u0E23\u0E07\u0E19\u0E35\u0E49...
+      \u0E14\u0E49\u0E32\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E21\u0E35\u0E2A\u0E25\u0E31\u0E01\u0E40\u0E2B\u0E25\u0E47\u0E01\u0E02\u0E31\u0E14\u0E2D\u0E22\u0E39\u0E48
+      3 \u0E15\u0E31\u0E27 \u0E16\u0E49\u0E32\u0E44\u0E21\u0E48\u0E1B\u0E25\u0E14\u0E2D\u0E2D\u0E01\u0E15\u0E32\u0E21\u0E25\u0E33\u0E14\u0E31\u0E1A
+      \u0E1B\u0E23\u0E30\u0E15\u0E39\u0E44\u0E21\u0E48\u0E21\u0E35\u0E17\u0E32\u0E07\u0E02\u0E22\u0E31\u0E1A\u0E41\u0E19\u0E48"
+    english: There are sliding tracks along the wall here... Three iron latches are
+      holding it shut from behind. If I don't release them in the right order, this
+      door won't budge.
+  lineWrongOrder:
+    key: 
+    thai: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E2A\u0E25\u0E31\u0E01\u0E14\u0E35\u0E14\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E25\u0E47\u0E2D\u0E01\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E40\u0E14\u0E34\u0E21...
+      \u0E09\u0E31\u0E19\u0E15\u0E49\u0E2D\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E1A\u0E31\u0E19\u0E17\u0E36\u0E01\u0E1A\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E14\u0E35\u0E14\u0E43\u0E2B\u0E49\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14\u0E01\u0E27\u0E48\u0E32\u0E19\u0E35\u0E49"
+    english: The latches just snapped back into place... I need to read that memo
+      on the typewriter more carefully.
+  lineSolved:
+    key: 
+    thai: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E01\u0E25\u0E44\u0E01\u0E1B\u0E25\u0E14\u0E25\u0E47\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27...
+      \u0E17\u0E32\u0E07\u0E25\u0E31\u0E1A\u0E2B\u0E25\u0E31\u0E07\u0E1C\u0E19\u0E31\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E2D\u0E2D\u0E01\u0E41\u0E25\u0E49\u0E27\u0E2A\u0E34\u0E19\u0E30"
+    english: The mechanism finally unlocked... So the secret passage behind the wall
+      is open now.
+  lineSeconds: 3.5
   requiredClue: {fileID: 139848399}
   enterKey: 101
   showHints: 1
@@ -176383,7 +176425,7 @@ MonoBehaviour:
   silentDistance: 14
   output: {fileID: 0}
   debugIgnorePtsd: 1
-  debugKeyEnabled: 1
+  debugKeyEnabled: 0
   debugKey: 116
   debugLog: 1
 --- !u!4 &2059130690
