@@ -100,7 +100,11 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     public AudioClip snapBackSound;
     [Tooltip("ยังไม่ได้คลิกตรวจ Required Clue = เล่มสุดท้ายติดแน่น ดึงไม่ออก (ขึ้นบทพูด 'ติดแน่น')")]
     public bool lastLatchNeedsClue = true;
-    [Tooltip("กระดาษบนเครื่องพิมพ์ดีด (เว้นว่าง = หาจากที่คลิกเจอเอง)")]
+    [Tooltip("ต้องคลิกตรวจ Required Clue (รอยเลื่อนประตู) ก่อน ถึงจะชี้/คลิกอ่านกระดาษได้ — ก่อนหน้านั้นกระดาษไม่เรือง คลิกไม่ได้")]
+    public bool noteNeedsClue = true;
+    [Tooltip("ต้องอ่านกระดาษบนเครื่องพิมพ์ดีดก่อน ถึงจะชี้/ดึงหนังสือกลไกได้ — ก่อนหน้านั้นหนังสือไม่เรือง คลิกไม่ได้")]
+    public bool booksNeedNote = true;
+    [Tooltip("กระดาษบนเครื่องพิมพ์ดีด (เว้นว่าง = หาในฉากเอง)")]
     public PuzzleNote note;
 
     [Header("บทพูดในใจ (ซับไตเติลล่างจอ) — Key ว่าง = ใช้ข้อความที่พิมพ์ไว้")]
@@ -187,6 +191,18 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         }
     }
     private bool SequenceMode => LatchCount > 0;
+    private bool NoteLocked => noteNeedsClue && requiredClue != null && !requiredClue.Inspected;
+    private PuzzleNote Note
+    {
+        get
+        {
+            if (note == null && !noteSearched) { noteSearched = true; note = FindFirstObjectByType<PuzzleNote>(FindObjectsInactive.Include); }
+            return note;
+        }
+    }
+    private bool noteSearched;
+    /// <summary>[2026-12-09] ยังไม่ได้อ่านกระดาษ = หนังสือทุกเล่มเหมือนไม่มีอยู่ (ไม่เรือง ดึงไม่ได้)</summary>
+    private bool BooksLocked => SequenceMode && booksNeedNote && Note != null && !Note.HasRead;
 
     private Vector2 look;   // องศาที่หันอยู่ตอนนี้ (x = ซ้ายขวา, y = ขึ้นลง)
 
@@ -481,8 +497,10 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
             {
                 if (h.distance >= best) continue;
                 PuzzleBook b = h.collider.GetComponentInParent<PuzzleBook>();
+                if (b != null && BooksLocked) continue;
                 PuzzleClue c = b == null ? h.collider.GetComponentInParent<PuzzleClue>() : null;
                 PuzzleNote n = b == null && c == null ? h.collider.GetComponentInParent<PuzzleNote>() : null;
+                if (n != null && NoteLocked) continue;   // [2026-12-09] ยังไม่ตรวจรอยเลื่อน = กระดาษเหมือนไม่มีอยู่ (ไม่เรือง คลิกไม่ได้)
                 if (b == null && c == null && n == null) continue;
                 best = h.distance; hit = b; clueHit = c; noteHit = n;
             }
@@ -789,14 +807,15 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     }
 
     // ───────── เซฟ ─────────
-    [System.Serializable] private struct SaveData { public bool solved; public bool clueFound; }
+    [System.Serializable] private struct SaveData { public bool solved; public bool clueFound; public bool noteRead; }
 
-    public string CaptureState() => JsonUtility.ToJson(new SaveData { solved = IsSolved, clueFound = requiredClue != null && requiredClue.Inspected });
+    public string CaptureState() => JsonUtility.ToJson(new SaveData { solved = IsSolved, clueFound = requiredClue != null && requiredClue.Inspected, noteRead = Note != null && Note.HasRead });
 
     public void RestoreState(string stateJson)
     {
         SaveData d = JsonUtility.FromJson<SaveData>(stateJson);
         if (d.clueFound && requiredClue != null) requiredClue.SetInspectedInstant();   // [นา 2026-11-24]
+        if (d.noteRead && Note != null) Note.SetReadInstant();                         // [2026-12-09] อ่านกระดาษแล้ว — โหลดเซฟมาไม่ต้องอ่านซ้ำ
         if (!d.solved) return;
         IsSolved = true;
         if (passage != null) passage.OpenInstant();
