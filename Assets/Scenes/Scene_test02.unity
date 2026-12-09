@@ -238,7 +238,7 @@ MonoBehaviour:
     *Warning: If the latches are triggered out of sequence, the entire
     mechanism will immediately snap back into its locked position.'
   highlight: {fileID: 0}
-  readSound: {fileID: 0}
+  readSound: {fileID: 8300000, guid: 0a33d817750ebb84ea827216033ec640, type: 3}
   collectDocument: {fileID: 0}
   onRead:
     m_PersistentCalls:
@@ -1866,13 +1866,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 24622420}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -55.46, y: 2.336, z: 13.636}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -61.205, y: 0.4, z: 23.066}
   m_LocalScale: {x: 0.2348, y: 0.31441003, z: 0.1035}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 632405688}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!114 &24622422
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1922,8 +1922,8 @@ MonoBehaviour:
   tiltAxis: {x: 0, y: 0, z: 1}
   pullSeconds: 0.35
   wrongHoldSeconds: 0.6
-  pullSound: {fileID: 0}
-  returnSound: {fileID: 0}
+  pullSound: {fileID: 8300000, guid: fec1f1e6430a65947b6d8c04e941ac1a, type: 3}
+  returnSound: {fileID: 8300000, guid: b7de5d06d55ea5a4ab26e9d1954749dd, type: 3}
 --- !u!65 &24622424
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -105637,7 +105637,7 @@ Transform:
   m_GameObject: {fileID: 1191435388}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -57.495, y: 2.336, z: 23.17}
+  m_LocalPosition: {x: -57.45, y: 1.822, z: 23.17}
   m_LocalScale: {x: 0.2348, y: 0.31441003, z: 0.1035}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -105692,8 +105692,8 @@ MonoBehaviour:
   tiltAxis: {x: 0, y: 0, z: 1}
   pullSeconds: 0.35
   wrongHoldSeconds: 0.6
-  pullSound: {fileID: 0}
-  returnSound: {fileID: 0}
+  pullSound: {fileID: 8300000, guid: fec1f1e6430a65947b6d8c04e941ac1a, type: 3}
+  returnSound: {fileID: 8300000, guid: b7de5d06d55ea5a4ab26e9d1954749dd, type: 3}
 --- !u!65 &1191435392
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -127718,8 +127718,8 @@ MonoBehaviour:
   tiltAxis: {x: 0, y: 0, z: 1}
   pullSeconds: 0.35
   wrongHoldSeconds: 0.6
-  pullSound: {fileID: 0}
-  returnSound: {fileID: 0}
+  pullSound: {fileID: 8300000, guid: fec1f1e6430a65947b6d8c04e941ac1a, type: 3}
+  returnSound: {fileID: 8300000, guid: b7de5d06d55ea5a4ab26e9d1954749dd, type: 3}
 --- !u!65 &1473769830
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -152276,7 +152276,11 @@ MonoBehaviour:
   headBob: 0.035
   stepsPerMeter: 1.6
   stepSway: 0.8
-  footstepSounds: []
+  footstepSounds:
+  - {fileID: 8300000, guid: 743a379e79b780a4dbca6c28bcbaa8c0, type: 3}
+  - {fileID: 8300000, guid: f0d1fba93ae74cc47afac82042bcd762, type: 3}
+  - {fileID: 8300000, guid: 070f64dbb4531654b9f4dc02db314df9, type: 3}
+  - {fileID: 8300000, guid: 6c3f2cda1b0cfe140a62bda7ad4edbb4, type: 3}
   footstepVolume: 0.5
   books: []
   booksRoot: {fileID: 0}
@@ -152291,8 +152295,10 @@ MonoBehaviour:
   lookSmooth: 3
   breathAngle: 0.3
   breathSpeed: 0.8
-  latchSounds: []
-  snapBackSound: {fileID: 0}
+  latchSounds:
+  - {fileID: 8300000, guid: e11a2f1e2f78e994e8035b6eae1a1b4b, type: 3}
+  - {fileID: 8300000, guid: c29e120e60fb9ac4d9f94c5cf9937b3e, type: 3}
+  snapBackSound: {fileID: 8300000, guid: 2bea421250612b546abd8a7e96f588e9, type: 3}
   lastLatchNeedsClue: 1
   note: {fileID: 0}
   lineStuck:
