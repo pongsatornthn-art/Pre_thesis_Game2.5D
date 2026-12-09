@@ -82,6 +82,17 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     [Tooltip("แก้ได้แล้ว: สลับไปมุมกล้องนี้ให้เห็นประตูลับเปิด (-1 = อยู่มุมเดิม)")]
     public int showPassageView = -1;
 
+    [Header("ขยับหน้ามองรอบๆ (2026-12-09) — หน้าหันตามเมาส์นิดๆ + หายใจ")]
+    [Tooltip("เปิด = กล้องหันตามตำแหน่งเมาส์บนจอเล็กน้อย เหมือนคนกวาดตามอง · ปิด = กล้องนิ่ง")]
+    public bool lookAround = true;
+    [Tooltip("หันได้สุดกี่องศา (X = ซ้าย-ขวา, Y = ขึ้น-ลง) ตอนเมาส์อยู่ขอบจอ")]
+    public Vector2 lookAngle = new Vector2(6f, 3.5f);
+    [Tooltip("ความไวในการหันตาม (มาก = หันตามเร็ว)")]
+    [Min(0.1f)] public float lookSmooth = 3f;
+    [Tooltip("หัวโยกเบาๆ เหมือนหายใจ (องศา · 0 = ปิด)")]
+    [Min(0f)] public float breathAngle = 0.3f;
+    [Min(0f)] public float breathSpeed = 0.8f;
+
     [Header("ห้องเอกสาร — สลัก 3 ชั้น (2026-12-09)")]
     [Tooltip("เสียง 'แกร๊ก' ตอนปลดสลักแต่ละตัว (ช่อง 0 = สลัก 1, ช่อง 1 = สลัก 2 …) · สลักสุดท้ายใช้ Solved Sound")]
     public AudioClip[] latchSounds;
@@ -177,6 +188,8 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     }
     private bool SequenceMode => LatchCount > 0;
 
+    private Vector2 look;   // องศาที่หันอยู่ตอนนี้ (x = ซ้ายขวา, y = ขึ้นลง)
+
     private int viewIndex;
     private bool playerNear;
     private PuzzleBook hovered;
@@ -216,6 +229,30 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     private void LateUpdate()
     {
         if (IsActive && wallsShown) KeepWallsVisible();
+        if (IsActive) UpdateLookAround();
+    }
+
+    /// <summary>หันหน้าตามเมาส์นิดๆ — หมุนรอบทิศเดิมของกล้องมุมนั้น (ไม่สะสม ไม่ไหลไปเรื่อยๆ)</summary>
+    private void UpdateLookAround()
+    {
+        if (!lookAround || IsWalking || homeRot == null || viewIndex < 0 || viewIndex >= views.Length || views[viewIndex] == null) return;
+
+        Vector2 target = Vector2.zero;
+        if (!noteOpen && !solving && Screen.width > 0 && Screen.height > 0)
+        {
+            float mx = Mathf.Clamp(Input.mousePosition.x / Screen.width * 2f - 1f, -1f, 1f);
+            float my = Mathf.Clamp(Input.mousePosition.y / Screen.height * 2f - 1f, -1f, 1f);
+            // กลางจอแทบไม่ขยับ ยิ่งใกล้ขอบยิ่งหันมาก — เล็งหนังสือกลางจอได้นิ่งๆ
+            target = new Vector2(Mathf.Sign(mx) * Mathf.Pow(Mathf.Abs(mx), 1.6f) * lookAngle.x,
+                                 Mathf.Sign(my) * Mathf.Pow(Mathf.Abs(my), 1.6f) * lookAngle.y);
+        }
+        look = Vector2.Lerp(look, target, 1f - Mathf.Exp(-lookSmooth * Time.unscaledDeltaTime));
+
+        float tm = Time.unscaledTime * breathSpeed * Mathf.PI * 2f;
+        float bPitch = Mathf.Sin(tm) * breathAngle;
+        float bYaw = Mathf.Sin(tm * 0.5f + 1.3f) * breathAngle * 0.5f;
+
+        views[viewIndex].transform.rotation = homeRot[viewIndex] * Quaternion.Euler(-look.y + bPitch, look.x + bYaw, 0f);
     }
 
     private void Update()
@@ -272,6 +309,8 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     {
         if (!IsActive) return;
         StopWalk();
+        ResetViewPose(viewIndex);
+        look = Vector2.zero;
         IsActive = false;
         solving = false;
         SetHover(null);
@@ -318,6 +357,7 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         if (walkRoutine != null) StopCoroutine(walkRoutine);
         walkRoutine = null;
         ResetViewPose(viewIndex);
+        look = Vector2.zero;   // ถึงมุมใหม่แล้วค่อยๆ หันตามเมาส์ต่อจากตรงกลาง
 
         ShowView(next);
         walkingView = next;
