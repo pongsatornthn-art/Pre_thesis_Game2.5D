@@ -116182,7 +116182,7 @@ MonoBehaviour:
   currentFailures: 0
   gaugeSpeed: 40
   currentGaugeValue: 0
-  initialZoneWidth: 7
+  initialZoneWidth: 20
   shrinkAmountOnMiss: 1
   targetZoneMin: 40
   targetZoneMax: 60
