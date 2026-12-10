@@ -9,6 +9,12 @@ public class PlayerAnimationController : MonoBehaviour
     private string currentAnim;
     private const float transitionDuration = 0.15f;
 
+    /// <summary>[Claude 2026-11-28] ฉากเดินอัตโนมัติ (OpeningWalkIn) สั่งทิศเดินแทนปุ่ม WASD — มีค่า = เล่นท่าเดินไปทางนั้นแม้ผู้เล่นโดนล็อก · null = ปกติ</summary>
+    public static Vector2? ScriptedMove;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => ScriptedMove = null;
+
     void Start()
     {
         animator = GetComponent<Animator>();
@@ -42,11 +48,18 @@ public class PlayerAnimationController : MonoBehaviour
         // 2. ดึงค่าการเคลื่อนที่
         float moveX = Input.GetAxisRaw("Horizontal");
         float moveY = Input.GetAxisRaw("Vertical");
-        bool isMoving = (moveX != 0 || moveY != 0); // เช็กว่ามีการกดปุ่มเดินไหม
+        // [แก้โดย Claude 2026-11-28] ตัวละครโดนล็อก (คัทซีน/บทพูด/มินิเกม) = เดินไม่ได้จริง → ห้ามเล่นท่าเดิน
+        // เดิม: กด W ค้างตอนชนทริกเกอร์คัทซีนแรก → ตัวยืนนิ่งแต่ขาเดินสับอยู่กับที่ (นาเจอ)
+        // [2026-11-28 รอบ 2] + ถูกปิดสคริปต์เดิน (คัทซีน/FirstChaseStalker สั่ง playerMovement.enabled = false)
+        //   เดิมไม่นับ → IsRunning ค้าง true (Update ไม่ทำงาน) → ท่าวิ่งสับอยู่กับที่
+        bool locked = playerMovement != null &&
+                      (!playerMovement.isActiveAndEnabled || playerMovement.isStunned || playerMovement.IsActionLocked);
+        if (ScriptedMove.HasValue) { moveX = ScriptedMove.Value.x; moveY = ScriptedMove.Value.y; locked = false; }   // ฉากเดินอัตโนมัติ
+        bool isMoving = !locked && (moveX != 0 || moveY != 0); // เช็กว่ามีการกดปุ่มเดินไหม
 
         // 3. เช็กว่ากำลังยิงอยู่ไหม
         // 🌟 [Alien Shooter Update] ยิงได้เลยไม่ต้องคลิกขวาค้างก่อนแล้ว เลยตัด isAiming ออกจากเงื่อนไขยิง
-        bool isShooting = Input.GetMouseButton(0) && isHoldingGun;
+        bool isShooting = !locked && Input.GetMouseButton(0) && isHoldingGun;
 
         // ------------------------------------------------------------------
         // 🌟 จุดที่เพิ่มเข้ามาเพื่อแก้แอนิเมชันค้าง (ส่งค่าให้ Blend Tree ทำงาน)
@@ -78,15 +91,33 @@ public class PlayerAnimationController : MonoBehaviour
         }
 
         // ----- ลำดับความสำคัญในการเล่นแอนิเมชัน -----
+
+        // ยิงอยู่ → ท่ายิงสำคัญสุด (ทั้งตอนยืน เดิน และวิ่ง)
+        if (isHoldingGun && isShooting)
+        {
+            ChangeAnimation("Shoot_Tree");
+            return;
+        }
+
+        // [แก้โดย Claude 2026-11-25] กำลังวิ่ง → PlayerMovement เป็นคนคุมท่า (Run_Tree / Run_Melee_Tree / Run_Gun_Tree)
+        // เดิมสคริปต์นี้สั่ง Play("Gun_Movement") / Play("Movement") ทับท่าวิ่งทุกครั้งที่ currentAnim ไม่ตรง
+        // (เช่น เริ่มวิ่งพร้อมเริ่มเดิน หรือยิงเสร็จตอนวิ่งอยู่) แล้ว PlayerMovement ไม่สั่งซ้ำเพราะจำว่าสั่งไปแล้ว
+        bool running = !locked && playerMovement != null && playerMovement.IsRunning;
+        if (running)
+        {
+            // เพิ่งยิงเสร็จตอนวิ่งอยู่ → ให้ PlayerMovement สั่งท่าวิ่งกลับมาใหม่
+            if (currentAnim == "Shoot_Tree") playerMovement.ForceRefreshMovementAnim();
+
+            // ล้างไว้ → พอหยุดวิ่ง เฟรมถัดไปจะสั่งท่ายืน/เดินที่ถูกต้องใหม่
+            currentAnim = null;
+            return;
+        }
+
         if (isHoldingGun)
         {
-            if (isShooting)
-            {
-                ChangeAnimation("Shoot_Tree");
-            }
             // 🌟 [Alien Shooter Update] ตัดท่า "Aim_Idle" (ท่าเล็ง FPS เก่า หันหลังให้กล้อง) ออก
             // คลิกขวาไม่เปลี่ยนท่าอีกแล้ว ใช้ท่าปกติที่หันตามเมาส์ 8 ทิศแทน
-            else if (isMoving)
+            if (isMoving)
             {
                 ChangeAnimation("Gun_Movement");
             }
@@ -126,7 +157,7 @@ public class PlayerAnimationController : MonoBehaviour
 
         if (animator != null)
         {
- 
+
             animator.Play(newAnim);
             currentAnim = newAnim;
         }

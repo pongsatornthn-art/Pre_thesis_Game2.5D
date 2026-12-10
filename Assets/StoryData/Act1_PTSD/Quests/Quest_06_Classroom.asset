@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6622c41c0ae1e5a4aacac1daf9d3ad64, type: 3}
+  m_Name: Quest_06_Classroom
+  m_EditorClassIdentifier: 
+  questId: quest_06_classroom
+  titleKey: QUEST_06_CLASS_TITLE
+  descriptionKey: QUEST_06_CLASS_DESC
+  autoStart: 1
+  availableWhen:
+    rid: 398983720049573972
+  objectives:
+  - rid: 398983720049573991
+  - rid: 398983720049573992
+  - rid: 398983720049573993
+  onCompleted: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 398983720049573972
+      type: {class: HasFlagCondition, ns: , asm: Assembly-CSharp}
+      data:
+        flag: {fileID: 11400000, guid: 85a68f2d9d4233f468ee1b1d56036e11, type: 2}
+        expectedState: 1
+    - rid: 398983720049573991
+      type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
+      data:
+        objectiveId: 8cbda7b5b89f4f7ea19a20aeb9934efd
+        descriptionKey: QUEST_06_CLASS_OBJ1
+        requires:
+          rid: -2
+        hiddenUntilAvailable: 0
+        timeLimitSeconds: 0
+        flag: {fileID: 11400000, guid: 7f76d34f083b4fffb9dcf3b53e70ae61, type: 2}
+    - rid: 398983720049573992
+      type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
+      data:
+        objectiveId: f2b322d5cfed40cebbc44ad72b361ce1
+        descriptionKey: QUEST_06_CLASS_OBJ2
+        requires:
+          rid: 398983720049573994
+        hiddenUntilAvailable: 1
+        timeLimitSeconds: 0
+        flag: {fileID: 11400000, guid: 46efdc74cdb6cce4fbc7ccd23107dca3, type: 2}
+    - rid: 398983720049573993
+      type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
+      data:
+        objectiveId: 33f6fbb5ed35491fa70ae4fbb6d160f4
+        descriptionKey: QUEST_06_CLASS_OBJ3
+        requires:
+          rid: 398983720049573995
+        hiddenUntilAvailable: 1
+        timeLimitSeconds: 0
+        flag: {fileID: 11400000, guid: 11947df07b2532347b052d3168b19e3c, type: 2}
+    - rid: 398983720049573994
+      type: {class: HasFlagCondition, ns: , asm: Assembly-CSharp}
+      data:
+        flag: {fileID: 11400000, guid: 7f76d34f083b4fffb9dcf3b53e70ae61, type: 2}
+        expectedState: 1
+    - rid: 398983720049573995
+      type: {class: HasFlagCondition, ns: , asm: Assembly-CSharp}
+      data:
+        flag: {fileID: 11400000, guid: 46efdc74cdb6cce4fbc7ccd23107dca3, type: 2}
+        expectedState: 1

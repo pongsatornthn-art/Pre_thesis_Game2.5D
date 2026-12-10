@@ -41,6 +41,7 @@ SAVE_DONE;บันทึกเกมแล้ว;Game saved
 SAVE_BLOCKED_PTSD;บันทึกเกมไม่ได้ในตอนนี้...;You cannot save right now...
 MINIGAME_ASSEMBLY_HINT;ลากเศษรูปจากช่องขวาไปวางบนกระดาน · R หมุน · คลิกขวาเอาคืน;Drag pieces from the right onto the board · R rotate · Right-click to take back
 COMIC_HINT_NEXT;Space / F ไปหน้าถัดไป · Tab ข้าม;Space / F next page · Tab skip
+VIDEO_HINT_SKIP;กด Tab ค้างเพื่อข้าม;Hold Tab to skip
 KEYITEM_PAINTING_FULL;รูปวาดที่ถูกประกอบคืน;The Restored Painting
 KEYITEM_PAINTING_FULL_DESC;รูปวาดที่ประกอบจากเศษกระดาษจนสมบูรณ์ มีตัวเลขเขียนไว้ว่า 1234;The painting, pieced back together. Numbers are written on it: 1234
 KEYITEM_PAINTING_KEY;กุญแจจากตู้เซฟ;Key from the Safe
@@ -70,6 +71,7 @@ PROMPT_PICKUP_F;กด [F] เก็บของ;Press [F] to pick up
 PROMPT_PICKUP;เก็บ;Pick up
 PROMPT_OPEN;เปิด/ปิด;Open/Close
 PROMPT_USE;ตรวจดู;Use
+PROMPT_SMASH;ทุบ;Smash
 PROMPT_INSPECT;ตรวจสอบ;Inspect
 PROMPT_SAVE;บันทึก;Save
 DOOR_LOCKED;ประตูล็อกอยู่ ต้องหากุญแจก่อน;It's locked. I need to find the key first.
@@ -118,3 +120,150 @@ NOTIFY_ITEM_OBTAINED;ได้รับ: {0};Obtained: {0}
 ITEM_MEDICINE;ยารักษาแผล;Medicine
 ITEM_MEDICINE_DESC;ฟื้นเลือด 35 หน่วย;Restores 35 health
 GRAB_STRUGGLE_HINT;สะบัดให้หลุด! คลิกซ้ายตอนเข็มอยู่ในช่อง;Break free! Left-click when the needle is in the zone
+DEATH_TITLE;คุณตายแล้ว;You Died
+DEATH_CONTINUE;เล่นต่อ;Continue
+DEATH_MAIN_MENU;กลับเมนูหลัก;Main Menu
+DEMO_END_TITLE;จบเดโม;End of Demo
+DEMO_END_THANKS;ขอบคุณที่เล่น;Thank you for playing
+DEMO_END_MENU;กลับเมนูหลัก;Back to Main Menu
+UI_BRIGHTNESS;ความสว่าง;Brightness
+DOC_ARCH_TITLE;ARCHITECTURAL & LIVING — คฤหาสน์วิกเตอร์;ARCHITECTURAL & LIVING — Victor Manor
+DOC_ARCH_BODY;คฤหาสน์วิกเตอร์ สถาปัตยกรรมนีโอคลาสสิกที่ซ่อนตัวอยู่กลางป่าอันเงียบสงบ สร้างขึ้นเมื่อเกือบศตวรรษก่อนโดยปู่ของผู้เป็นใหญ่ในตระกูล นักธุรกิจผู้มั่งคั่งและนักสะสมงานศิลปะ<br><br>คฤหาสน์ถูกออกแบบให้หรูหราและเป็นส่วนตัวที่สุด ตัวอาคารก่ออิฐแดง หน้าต่างโค้งสูง และโถงต้อนรับขนาดใหญ่ ตามประวัติของตระกูล ยังมี "ส่วนต่อเติมลับ" สร้างไว้ใต้ดิน เดิมทีใช้เป็นห้องหลบภัยในยุคที่บ้านเมืองไม่สงบ<br><br>หลังปู่เสียชีวิต คฤหาสน์ถูกทิ้งร้างนานหลายสิบปี จนกระทั่ง Rowan นักสืบเอกชนชื่อดังที่ประสบความสำเร็จอย่างรวดเร็ว ตัดสินใจฟื้นฟูบ้านบรรพบุรุษหลังนี้<br><br>Rowan บูรณะชั้นบนและโถงหน้าให้กลับมางดงาม และเปลี่ยนคฤหาสน์เป็นเรือนหอแสนหรูสำหรับตัวเขาและภรรยา;VICTOR Manor — a charming neoclassical architecture, quietly tucked away amidst the serene and lush woods. This estate was originally built nearly a century ago by the patriarch's grandfather, a wealthy businessman and passionate art collector.<br><br>The mansion was meticulously designed to balance ultimate luxury with absolute privacy, featuring solid red brick structures, high arched windows, and a grand reception foyer. Furthermore, according to family history, a "secret extension" was built in the basement, originally intended as a private safe room during an era of political unrest.<br><br>However, following the grandfather's passing, the estate was left abandoned for decades, devoid of any heirs to care for it until a new generation came along. Rowan, a renowned private investigator who achieved rapid success in his field, decided to breathe new life into his grandfather's ancestral home.<br><br>Rowan restored the upper floors and the main foyer to their former glory, transforming the mansion into a luxurious marital home for himself and his wife.
+DOC_SERVANT_TITLE;จดหมายลับของคนใช้;Servant's Secret Note
+DOC_SERVANT_BODY;เรียนคุณหญิง...<br><br>ดิฉันย้ายกุญแจดอกใหม่ของห้องเก็บเอกสารเรียบร้อยแล้ว และเก็บไว้อย่างปลอดภัยในตู้เซฟส่วนตัวที่ห้องพักคนใช้<br><br>ส่วนรหัสเปิดตู้เซฟ ดิฉันซ่อนกระดาษที่เขียนรหัสไว้ด้านหลังภาพวาดที่ติดอยู่บนขาตั้งในห้องศิลปะ เพื่อความปลอดภัยและไม่ให้คุณ Rowan สังเกตเห็น<br><br>หากคุณหญิงต้องการดำเนินเรื่องห้องใต้ดินลับตามที่เราตกลงกันไว้ โปรดรีบไปเอาโดยเร็วที่สุด... ดิฉันกังวลเหลือเกินว่าถ้าคุณ Rowan รู้เข้า ทุกอย่างที่เราคุยกันไว้จะพังหมด;My dear Madam...<br><br>I have successfully relocated the new key to the archive room. I have safely stored it inside my personal safe in the servant's quarters.<br><br>As for the passcode to unlock this safe, I have hidden the paper containing the combination on the back of the drawing attached to the easel in the art classroom, to ensure absolute safety and prevent Mr. Rowan from noticing.<br><br>If you wish to proceed with the matter regarding the secret basement as we agreed, please retrieve it as soon as possible... I am deeply worried that if Mr. Rowan happens to find out, everything we have discussed will be completely ruined.
+DOC_DIARY1_TITLE;บันทึก 12 ตุลาคม 1995;October 12, 1995
+DOC_DIARY1_BODY;วันนี้ Rowan กลับบ้านเร็วกว่าปกติ ตอนแรกฉันนึกว่ามีเรื่องอะไร แต่เขาบอกว่างานเสร็จเร็วกว่าที่คิด ฉันชวนเขามาดูภาพที่ฉันกำลังวาด เขาบอกว่าไม่ค่อยรู้เรื่องพวกนี้ แต่สุดท้ายก็ยอมนั่งเป็นแบบให้<br><br>ปัญหาเดียวคือเขานั่งนิ่งไม่เป็น พอฉันละสายตาเมื่อไหร่ เขาก็ขยับ ฉันต้องคอยเตือนให้อยู่นิ่งๆ จนเขาบ่นออกมา ก็น่ารักดีนะ<br><br>พอฉันให้ดูภาพ Rowan ถามว่าทำไมวาดเขากำลังยิ้ม ฉันบอกตรงๆ ว่าชอบตอนเขายิ้มที่สุด เขาทำหน้าเหมือนไม่ค่อยเชื่อ แถมบอกว่าฉันคงเข้าใจเขาผิดไปแล้ว<br><br>จริงๆ ฉันชอบตอนที่เขายิ้มแบบไม่มีอะไรต้องกังวล ปกติเขาดูจริงจังตลอด ได้เห็นเขาผ่อนคลายบ้างก็ดีใจ คิดว่าจะเก็บภาพนี้ไว้ในห้องของเรา หวังว่าสักวันตอนเขาเหนื่อยจากงาน เขาจะได้เห็นแล้วยิ้มอีกครั้ง;Rowan came home earlier than usual today. At first, I thought something had happened, but he said he'd finished work sooner than expected. I asked him to come take a look at the picture I was painting. He said he didn't know much about this sort of thing, but in the end, he agreed to sit for me anyway.<br><br>The only trouble was, he wasn't very good at sitting still. The moment I looked away, he'd move. I kept having to remind him to stay still until he finally complained. It was kind of cute, though.<br><br>When I showed him the picture, Rowan asked why I'd painted him smiling. I honestly told him that I liked it best when he smiled. He looked like he didn't quite believe me, and even said I must have the wrong idea about him.<br><br>Truthfully, I like it when he smiles without a care in the world. He usually looks so serious, so it feels nice to see him relax for a change. I think I'll keep the picture in our room. I hope that one day, when he's tired from work, he'll see it and smile again.
+DOC_DIARY2_TITLE;บันทึก 16 ตุลาคม 1995;October 16, 1995
+DOC_DIARY2_BODY;วันนี้ฉันตั้งใจทำอาหารให้ Rowan เพราะช่วงนี้เขากลับบ้านดึกเกือบทุกคืน อยากให้เขาได้กินอะไรดีๆ ก่อนกลับไปทำงานต่อ แต่ดูเหมือนฉันจะประเมินฝีมือทำอาหารตัวเองสูงไปหน่อย<br><br>ระหว่างรออาหาร ฉันมัวแต่จัดโต๊ะจนลืมเตาไปเลย กว่าจะรู้ตัว ทั้งครัวก็เต็มไปด้วยกลิ่นไหม้ Rowan เดินเข้ามาพอดี เขาจ้องหม้ออยู่ครู่หนึ่ง แล้วถามว่าเราควรโทรเรียกดับเพลิงไหม<br><br>ฉันรีบตีแขนเขา แล้วเขาก็หัวเราะลั่น ทั้งที่เป็นคนช่วยฉันยกหม้อลงจากเตาเองแท้ๆ สุดท้ายเราต้องทำอะไรง่ายๆ กินแทน แต่มื้อเย็นนั้นกลับสนุกกว่าที่คิด ไม่ได้กินตามที่วางแผนไว้ก็ไม่เป็นไร อย่างน้อยคืนนี้เขาไม่ได้เอางานมาที่โต๊ะอาหาร และเราได้หัวเราะด้วยกันหลายครั้ง<br><br>คราวหน้าต้องคอยดูเตาให้ดีกว่านี้;I decided to cook something for Rowan today since he's been coming home late almost every night lately. I wanted him to have a nice meal before getting back to work, but I think I overestimated my cooking skills a little.<br><br>While the food was cooking, I got caught up setting the table and completely forgot about the stove. By the time I noticed, the whole kitchen was filled to smell of something burning. Rowan walked in just then. He stared at the pot for a moment, then asked if we should call the fire department.<br><br>I quickly swatted his arm, and he burst out laughing—even though he was the one who helped me take the pot off the stove. In the end, we had to make something simple to eat instead, but dinner was more fun than I expected. It was okay that we didn't get to eat what I'd planned. At least he didn't bring his work to the table tonight, and we got to laugh together so many times.<br><br>Next time, I'll have to keep a closer eye on the stove.
+TUT_UI_GOTIT;เข้าใจแล้ว;Got it
+TUT_UI_NEXT;ถัดไป;Next
+TUT_UI_TAB;คำแนะนำ;Tutorials
+TUT_UI_EMPTY;ยังไม่มีคำแนะนำ;No tutorials yet
+TUT_BASICS_TITLE;การควบคุมพื้นฐาน;Basic Controls
+TUT_BASICS_1;[W][A][S][D] เดิน · ค้าง [Shift] วิ่ง;[W][A][S][D] Move · Hold [Shift] to run
+TUT_BASICS_2;[Space] พุ่งหลบ (ใช้สตามินา) · [C] ย่อตัว;[Space] Dash (uses stamina) · [C] Sneak
+TUT_BASICS_3;เมื่อมีป้าย [E] ขึ้นเหนือสิ่งของ กด [E] เพื่อเก็บ ตรวจดู หรือเปิดประตู;When an [E] icon appears above an object, press [E] to pick it up, inspect it, or open a door
+TUT_CLOSEUP_TITLE;โหมดสืบสวน;Investigation Mode
+TUT_CLOSEUP_1;บางจุดจะเปลี่ยนเป็นมุมมองบุคคลที่หนึ่ง ขยับเมาส์เพื่อมองไปรอบ ๆ;Some spots switch to a first-person view. Move the mouse to look around
+TUT_CLOSEUP_2;เลื่อนเคอร์เซอร์ไปที่สิ่งของ ถ้าไฮไลต์ขึ้น คลิกซ้ายเพื่อตรวจดูหรือเก็บเบาะแส;Hover over an object. If it highlights, Left-Click to examine it or collect a clue
+TUT_JOURNAL_TITLE;สมุดนักสืบ;Detective's Journal
+TUT_JOURNAL_1;กด [I] เพื่อเปิดสมุดนักสืบได้ทุกเมื่อ (เปิดที่หน้ากระเป๋า);Press [I] at any time to open your detective journal (opens on the Bag)
+TUT_JOURNAL_2;ปุ่มลัดแต่ละแท็บ: [I] กระเป๋า · [K] ของสำคัญ · [N] บันทึก · [J] เควส — หรือคลิกแท็บด้านซ้าย;Shortcut for each tab: [I] Bag · [K] Key Items · [N] Notes · [J] Quests — or click the tabs on the left
+TUT_JOURNAL_MAP_HEADING;แผนที่;Map
+TUT_JOURNAL_3;กด [M] เพื่อดูแผนผังคฤหาสน์;Press [M] to view the floor plan of the manor
+TUT_PTSD_TITLE;โลกแห่งความหลอน;The Haunted World
+TUT_PTSD_1;บางครั้งความทรงจำจะดึงคุณเข้าสู่อีกโลกหนึ่ง;Sometimes your memories will drag you into another world
+TUT_PTSD_2;ที่นี่มีสิ่งที่ตามล่าคุณอยู่ ระวังตัวให้ดี;Something here is hunting you. Stay alert
+TUT_PTSD_3;ทำเป้าหมายในสมุดให้สำเร็จเพื่อกลับสู่โลกปกติ;Complete your objective in the journal to return to the real world
+TUT_MELEE_TITLE;การต่อสู้ระยะประชิด;Melee Combat
+TUT_MELEE_1;[คลิกซ้าย] ฟันเบา เร็วและใช้สตามินาน้อย;[Left-Click] Light attack. Fast and uses little stamina
+TUT_MELEE_2;[คลิกขวา] ฟันหนัก แรงมากแต่ใช้สตามินาเยอะ;[Right-Click] Heavy attack. Massive damage but costs a lot of stamina
+TUT_MELEE_3;จัดการสตามินาให้ดี และเลือกท่าให้เหมาะกับสถานการณ์;Manage your stamina and choose the right attack for each encounter
+TUT_GUN_TITLE;การใช้ปืน;Firearms
+TUT_GUN_1;ยืนนิ่งแล้วค้าง [คลิกขวา] เพื่อเล็งศัตรูหรือสิ่งของ;Stand still and hold [Right-Click] to aim at an enemy or object
+TUT_GUN_2;[คลิกซ้าย] ยิง · [R] เปลี่ยนกระสุน;[Left-Click] Fire · [R] Reload
+TUT_GUN_CRIT_HEADING;ยิงคริติคอล;Critical Shot
+TUT_GUN_3;เล็งนิ่ง ๆ เป้าจะค่อย ๆ หดลง;Hold your aim steady and the crosshair will narrow
+TUT_GUN_4;ยิงตอนเป้าหดสุดเพื่อสร้างความเสียหายคริติคอล;Fire when it is at its tightest to land a Critical Hit for massive damage
+TUT_DESK_TITLE;ห้องปลอดภัย;The Safe Room
+TUT_DESK_1;มอนสเตอร์ตามเข้ามาในห้องนี้ไม่ได้;Monsters cannot follow you into this room
+TUT_DESK_2;กด [E] ที่โต๊ะเพื่อนั่ง แล้วขยับเมาส์ซ้าย-ขวาเพื่อมองรอบโต๊ะ;Press [E] at the desk to sit down, then move the mouse left and right to look around the desk
+TUT_DESK_RADIO_HEADING;วิทยุ;Radio
+TUT_DESK_3;มองที่วิทยุแล้วคลิกซ้าย เพื่อเลือกฟังเทปที่เก็บมา;Look at the radio and Left-Click to choose one of your collected tapes
+TUT_DESK_SAVE_HEADING;บันทึกเกม;Saving
+TUT_DESK_4;มองที่สมุดบนโต๊ะแล้วคลิกซ้าย เพื่อเปิดหน้าบันทึกเกม;Look at the journal on the desk and Left-Click to open the save window
+TUT_DOOR_TITLE;ยันประตูไว้!;Hold the Door!
+TUT_DOOR_1;คลิกซ้ายค้างที่ปุ่มวงกลมด้านขวา แล้วลากเมาส์ขึ้นเพื่อดันประตู;Click and hold the circle on the right, then drag the mouse UP to push the door
+TUT_DOOR_2;มันจะกระแทกประตูเป็นระยะ ลากซ้ำเพื่อดันกลับ;It will slam the door now and then. Keep dragging to push back
+TUT_DOOR_3;ดันหลอดให้อยู่ในช่องเขียวด้านบนจนกว่าประตูจะล็อก;Keep the gauge in the green zone at the top until the door locks
+TUT_GRAB_TITLE;โดนจับ!;Grabbed!
+TUT_GRAB_1;มินเนียนตะครุบตัวคุณไว้ และจะกรีดร้องเรียกบอส;A minion has grabbed you and is screaming for the Stalker
+TUT_GRAB_2;คลิกซ้ายตอนเข็มอยู่ในช่องเขียวเพื่อสะบัดให้หลุด;Left-Click when the needle is inside the green zone to break free
+TUT_GRAB_3;ถ้าพลาดจะโดนทำร้ายเพิ่ม และช่องจะย้ายที่;Missing hurts you and moves the zone
+TUT_BOSS_TITLE;ดิ้นให้หลุด!;Struggle Free!
+TUT_BOSS_1;เมื่อบอสจับตัวคุณได้ หลอดด้านล่างจะค่อย ๆ ลดลง;When the Stalker catches you, the bar at the bottom slowly drains
+TUT_BOSS_2;คลิกซ้ายรัว ๆ ดันหลอดให้เต็มเพื่อผลักมันออก;Rapidly Left-Click to fill the bar and push it away
+TUT_BOSS_3;ถ้าหลอดหมด คุณจะโดนทำร้าย;If the bar empties, you will be hurt
+TUT_BREATH_TITLE;ตั้งสติ;Calm Your Mind
+TUT_BREATH_1;ห้องสีเขียวคือที่ปลอดภัย ใช้ตั้งสติเพื่อกลับสู่โลกปกติ;The green room is safe. Calm yourself here to return to the real world
+TUT_BREATH_2;ค้าง [Space] จนเส้นชีพจรเต็มจอ;Hold [Space] until the heartbeat monitor fills up
+TUT_BREATH_TIMING_HEADING;หายใจให้เป็นจังหวะ;Steady Your Breathing
+TUT_BREATH_3;ค้าง [Space] เข็มจะวิ่ง ปล่อยตอนเข็มอยู่ในช่องเขียว;Hold [Space] to move the needle and release it inside the green zone
+TUT_BREATH_4;ทำให้สำเร็จ 3 ครั้ง ยิ่งพลาดช่องจะยิ่งแคบลง;Succeed 3 times. Each miss makes the zone narrower
+TUT_MELEE_BREAK_HEADING;ทุบสิ่งกีดขวาง;Smash Obstacles
+TUT_MELEE_4;ถือท่อเดินเข้าไปใกล้กองของที่ขวางทาง แล้วกด [E] เพื่อทุบ;Walk up to debris blocking your way while holding the pipe, then press [E] to smash it
+TUT_MELEE_5;ทุบ 2 ครั้งก็พัง และไม่เสียสตามินา;Two hits break it, and it uses no stamina
+TUT_GUN_LOCK_HEADING;ยิงแม่กุญแจ;Shoot the Lock
+TUT_GUN_5;ประตูที่มีแม่กุญแจคล้องอยู่ เล็งแล้วยิงให้หลุดได้;Aim at a padlock on a door and shoot it off
+TUT_PTSD_SNEAK_HEADING;หลบให้พ้นสายตา;Stay Unseen
+TUT_PTSD_4;กด [C] เพื่อย่อตัว เดินช้าลงแต่เงียบ มอนได้ยินยากขึ้น;Press [C] to sneak. You move slower but quieter, so monsters hear you less
+TUT_PTSD_5;ถ้ามอนเริ่มสงสัย มันจะเดินมาดู รีบถอยออกจากสายตา;If a monster grows suspicious it will come to look. Back away out of sight
+TUT_SNEAK_TITLE;ย่องเงียบ ๆ;Sneak
+TAPE_SPEAKER_ROWAN;โรวัน;Rowan
+TAPE1_01;ช่วงนี้มีรายงานเกี่ยวกับธุรกิจผิดกฎหมายเกิดขึ้นหลายแห่งในเมือง...;There have been several reports of illegal businesses operating across the city lately...
+TAPE1_02;ผมลองตรวจสอบข้อมูลย้อนหลังดูแล้ว พบว่ามีชื่อของชายคนหนึ่งปรากฏอยู่ในหลายคดี;I went through some of the old records, and I found the same name appearing in multiple cases.
+TAPE1_03;แม้จะยังไม่มีหลักฐานยืนยันว่าเขาเกี่ยวข้องโดยตรงก็ตาม;Nothing that directly proves his involvement, though.
+TAPE1_04;ชายคนนี้เป็นที่รู้จักในชื่อ... "เจ้าพ่อ";This man is known as... "The Boss."
+TAPE1_05;เขามีอิทธิพลอยู่ไม่น้อย;He has quite a bit of influence around here.
+TAPE1_06;และดูเหมือนว่าคนที่ทำงานให้เขาจะมีส่วนเกี่ยวข้องกับธุรกิจหลายประเภท;From what I can tell, the people working under him seem to be involved in all sorts of businesses.
+TAPE1_07;สิ่งที่น่าสนใจคือ... แม้จะมีคนพูดถึงเรื่องของเขาอยู่บ่อยครั้ง แต่กลับไม่มีใครให้ข้อมูลที่ชัดเจนได้เลย;What's strange is... people talk about him all the time, yet no one seems willing to give me anything concrete.
+TAPE1_08;ผมคิดว่าคงต้องเริ่มจากการตรวจสอบคดีเก่า ๆ ที่มีชื่อของเขาปรากฏอยู่...;I think I'll start by looking into some of the older cases connected to his name.
+TAPE1_09;บางทีอาจมีเบาะแสที่คนอื่นมองข้ามไป;There might be something in those records that everyone else overlooked.
+TAPE2_01;วันนี้ผมได้ลองติดต่อกับคนที่เคยให้ข้อมูลเกี่ยวกับเจ้าพ่ออีกครั้ง...;I tried contacting the man who gave me information about the Boss again today...
+TAPE2_02;ก่อนหน้านี้เขาบอกว่ามีหลักฐานบางอย่างที่อาจเชื่อมโยงกับธุรกิจของชายคนนั้น;He told me before that he had some evidence that could be linked to the man's businesses.
+TAPE2_03;แต่พอถึงเวลานัดกลับเปลี่ยนใจ และปฏิเสธว่าไม่เคยพูดเรื่องนี้กับผมมาก่อน;But when we were supposed to meet, he changed his mind and claimed he had never spoken to me about it.
+TAPE2_04;ผมลองถามเหตุผลดูแล้ว แต่เขาก็ไม่ยอมตอบอะไรเพิ่มเติม...;I tried asking him why, but he wouldn't give me a straight answer...
+TAPE2_05;ดูจากท่าทางแล้วเหมือนกำลังกลัวใครบางคนอยู่;From the way he acted, it seemed like he was afraid of someone.
+TAPE2_06;ผมไม่คิดว่าเขาจะเปลี่ยนใจโดยไม่มีเหตุผล;I don't think he would have changed his mind without a reason.
+TAPE2_07;อย่างน้อยก็ต้องมีอะไรบางอย่างที่ทำให้เขาไม่กล้าพูด;Something must have happened to make him afraid to talk.
+TAPE2_08;ตอนนี้คงต้องหาข้อมูลจากแหล่งอื่นไปก่อน;For now, I'll have to look for information elsewhere.
+TAPE2_09;ผมจะลองตรวจสอบรายชื่อคนที่เคยเกี่ยวข้องกับคดีนี้อีกครั้ง;I'll go through the list of people connected to this case again.
+TAPE2_10;ถ้าเบาะแสที่มีอยู่เชื่อมโยงกันได้... ผมอาจเข้าใกล้ตัวเจ้าพ่อมากกว่าที่คิด;If I can connect the pieces... I might be closer to finding the Boss than I thought.
+TAPE3_01;รายงานสรุปผลการสืบสวนคดีอาญา;OFFICIAL INCIDENT REPORT
+TAPE3_02;สถานีตำรวจนครบาล ……………;Jurisdiction: ……………
+TAPE3_03;หมายเลขคดี: CR-2026-0914;Case File: CR-2026-0914
+TAPE3_04;วันที่เกิดเหตุ: 14 กันยายน;Date of Incident: September 14
+TAPE3_05;สถานที่เกิดเหตุ: ……………;Location: ……………
+TAPE3_06;ข้อมูลผู้เสียชีวิต;Victim Information
+TAPE3_07;ชื่อ-นามสกุล: ……………;Full Name: ……………
+TAPE3_08;เพศ: หญิง | อายุ: 34 ปี;Gender: Female | Age: 34
+TAPE3_09;สาเหตุการเสียชีวิต: บาดแผลฉกรรจ์บริเวณหน้าอกด้านซ้าย ถูกยิงในระยะกระชั้นชิด;Cause of Death: Fatal gunshot wound to the left chest area, inflicted at close range.
+TAPE3_10;เสียเลือดอย่างรุนแรงจนเสียชีวิตในที่เกิดเหตุ;Fatal hemorrhage resulting in immediate cardiac arrest.
+TAPE3_11;เวลาประมาณ 02:15 น. เจ้าหน้าที่ได้รับแจ้งเหตุมีเสียงปืนดังขึ้นหลายนัดจากคฤหาสน์ตระกูลเวนน์;At approximately 02:15 AM, officers responded to multiple reports of gunfire originating from Venn Manor.
+TAPE3_12;เมื่อไปถึงที่เกิดเหตุพบร่างผู้เสียชีวิตนอนอยู่บริเวณห้องโถงชั้นล่าง;Upon entry, officers discovered the victim's body in the main foyer.
+TAPE3_13;จากหลักฐานเบื้องต้น เจ้าหน้าที่สันนิษฐานว่าคดีนี้เกิดจากการบุกรุกเพื่อชิงทรัพย์ของกลุ่มคนร้ายไม่ทราบจำนวน;Based on initial evidence, law enforcement suspects a forced home invasion and attempted robbery by unidentified suspects.
+TAPE3_14;พบร่องรอยการงัดแงะที่ประตูทางเข้าด้านหลัง และทรัพย์สินในห้องทำงานถูกค้นกระจัดกระจาย;Marks of forced entry were documented at the rear entrance, and belongings in the study room were found ransacked.
+TAPE3_15;อย่างไรก็ตาม ยังไม่พบหลักฐานเชื่อมโยงถึงตัวผู้ก่อเหตุเพิ่มเติม;However, no conclusive physical evidence or fingerprints of outside suspects were recovered.
+TAPE3_16;สถานะคดี: สั่งปิดการสืบสวนชั่วคราว (ขาดหลักฐานและเบาะแสเพิ่มเติม);Case Status: Suspended / Closed pending new evidence.
+DOC_SHOW_TEXT;[T] แสดงข้อความ;[T] Show Text
+DOC_SHOW_PAGE;[T] ดูกระดาษ;[T] Show Page
+DOC_CLOSE;[Esc] ปิด;[Esc] Close
+JTUT_HEADING;คำแนะนำ;Tips
+JTUT_WATCH;> ดูคลิป;> Watch clip
+JQUEST_COMPLETED;เสร็จแล้ว;Completed
+JQUEST_OBJECTIVES;เป้าหมาย;Objectives
+JNOTE_READ;> อ่าน;> Read
+QUEST_01_EXPLORE_DESC;บ้านหลังนี้เงียบผิดปกติ ลองเดินดูรอบ ๆ ก่อน;The house is far too quiet. Look around first.
+QUEST_01_EXPLORE_OBJ1;เดินสำรวจทางเดินชั้นล่าง;Look around the ground-floor hallway
+QUEST_04_PTSD_TITLE;ภาพหลอนครั้งแรก;First Hallucination
+QUEST_04_PTSD_DESC;ภาพหลอนเริ่มกลับมาอีกแล้ว ต้องหาที่หลบให้ได้;The hallucinations are back. Find somewhere safe.
+QUEST_04_PTSD_OBJ1;หนีให้พ้นสิ่งที่ไล่ตาม;Escape whatever is chasing you
+QUEST_04_PTSD_OBJ2;ค้นห้องเล็กในครัว;Search the small room in the kitchen
+QUEST_05_OFFICE_TITLE;ฐานสืบสวน;The Base
+QUEST_05_OFFICE_DESC;ทางเดินถูกขวางไว้ ห้องทำงานน่าจะใช้เป็นฐานได้;The path is blocked. The office could make a good base.
+QUEST_05_OFFICE_OBJ1;หาของหนัก ๆ ไว้ทุบกองของที่ขวาง;Find something heavy to smash the rubble
+QUEST_05_OFFICE_OBJ2;ไปห้องทำงาน;Go to the office
+QUEST_06_CLASS_TITLE;ห้องเรียนที่ถูกล็อก;The Locked Classroom
+QUEST_06_CLASS_DESC;ห้องเรียนถูกล็อกไว้ มีบางอย่างเรียกฉันอยู่ข้างใน;The classroom is locked. Something inside is calling me.
+QUEST_06_CLASS_OBJ1;หยิบปืนบนโต๊ะทำงาน;Take the gun from the office desk
+QUEST_06_CLASS_OBJ2;ยิงแม่กุญแจห้องเรียน;Shoot the classroom padlock
+QUEST_06_CLASS_OBJ3;ตรวจโต๊ะวาดรูป;Examine the drawing desk
+QUEST_07_SAFE_TITLE;รหัสในรูปวาด;The Code in the Painting
+QUEST_07_SAFE_DESC;รูปวาดที่ต่อเสร็จซ่อนตัวเลขบางอย่างไว้;The finished painting hides a number.
+QUEST_07_SAFE_OBJ1;เก็บรูปที่ต่อเสร็จ;Take the finished painting
+QUEST_07_SAFE_OBJ2;เปิดตู้เซฟด้วยรหัสจากรูป;Open the safe with the code from the painting
+QUEST_08_SECRET_TITLE;ห้องเอกสาร;The Document Room
+QUEST_08_SECRET_DESC;ในห้องเอกสารต้องมีอะไรซ่อนอยู่;Something must be hidden in the document room.
+QUEST_08_SECRET_OBJ1;ไขประตูห้องเอกสารด้วยกุญแจ;Unlock the document room with the key
+QUEST_08_SECRET_OBJ2;หาทางเปิดประตูลับในชั้นหนังสือ;Find the secret door in the bookshelf
+QUEST_08_SECRET_OBJ3;เข้าห้องลับ;Enter the secret room

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   questId: Quest01_Explore
   titleKey: QUEST_01_EXPLORE_TITLE
-  descriptionKey: 
+  descriptionKey: QUEST_01_EXPLORE_DESC
   autoStart: 1
   availableWhen:
     rid: -2
@@ -30,7 +30,7 @@ MonoBehaviour:
       type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
       data:
         objectiveId: 50e83445fe784594b6367ecdbb05ab99
-        descriptionKey: 
+        descriptionKey: QUEST_01_EXPLORE_OBJ1
         requires:
           rid: -2
         hiddenUntilAvailable: 0
