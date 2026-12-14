@@ -13,6 +13,12 @@ public class DoorController : MonoBehaviour
     [Tooltip("[Claude 2026-11-14] คีย์บทพูดตอนกดแล้วประตูล็อก (LocalizationData.csv) · เว้นว่าง = DOOR_LOCKED \"ประตูล็อกอยู่ ต้องหากุญแจก่อน\"")]
     public string lockedTextKey;
 
+    [Tooltip("ติ๊ก = ตอนอยู่ในโหมด PTSD จะปลดล็อกกุญแจประตูนี้ไม่ได้ (ประตูที่ปลดล็อกไว้แล้วก่อนเข้า PTSD ยังเปิด/ปิดได้ปกติ)")]
+    public bool blockUnlockInPtsd = true;
+
+    [Tooltip("คีย์บทพูดตอนพยายามปลดล็อกกุญแจขณะเป็น PTSD (LocalizationData.csv) · เว้นว่าง = DOOR_LOCKED_PTSD")]
+    public string ptsdLockedTextKey;
+
     public bool isUnlocked = false;
     public bool isOpen = false;
 
@@ -146,12 +152,61 @@ public class DoorController : MonoBehaviour
         }
     }
 
+    /// <summary>ตอนนี้อยู่ในโหมด PTSD หรือไม่ (เช็คผ่าน IWorldModeService ก่อน แล้วค่อย fallback ไป PTSDManager)</summary>
+    private static bool IsInPtsd()
+    {
+        IWorldModeService world = ServiceLocator.GetOptional<IWorldModeService>();
+        if (world != null) return world.IsInPtsd;
+        return PTSDManager.Instance != null && PTSDManager.Instance.currentMode != PTSDMode.None;
+    }
+
+    /// <summary>ประตูนี้ถูกกั้นไม่ให้ปลดล็อกเพราะกำลังอยู่ในโหมด PTSD อยู่หรือไม่</summary>
+    public bool IsUnlockBlockedByPtsd() => !isUnlocked && blockUnlockInPtsd && IsInPtsd();
+
+    /// <summary>แสดงบทพูด/แจ้งเตือนว่าปลดล็อกกุญแจไม่ได้ในขณะเป็น PTSD</summary>
+    public void ShowPtsdLockedFeedback()
+    {
+        string key = string.IsNullOrEmpty(ptsdLockedTextKey) ? "DOOR_LOCKED_PTSD" : ptsdLockedTextKey;
+        ShowDoorLockedDialogue(key, "มือสั่นเกินไป... ตอนนี้ปลดล็อกกุญแจไม่ได้");
+    }
+
+    private void ShowLockedFeedback()
+    {
+        string key = string.IsNullOrEmpty(lockedTextKey) ? "DOOR_LOCKED" : lockedTextKey;
+        ShowDoorLockedDialogue(key, $"The door is locked! need <color=yellow>{keyNameForPlayer}</color>");
+    }
+
+    private void ShowDoorLockedDialogue(string textKey, string fallbackMessage)
+    {
+        if (!isActiveAndEnabled) return;
+
+        // [Claude 2026-11-14] เดิมขึ้นข้อความอังกฤษมุมจอ → เจ้าของสั่ง: ตัวละครพูดเป็นบทพูด + ผ่านระบบแปลภาษา
+        IDialogueService dialogue = ServiceLocator.GetOptional<IDialogueService>();
+        if (dialogue != null)
+        {
+            if (!dialogue.IsPlaying)
+                StartCoroutine(dialogue.PlaySimple(textKey, 2.5f));
+            return;
+        }
+        ShowNotification(fallbackMessage);   // สำรอง: ซีนที่ไม่มีระบบบทพูด
+    }
+
     private void TryUnlockDoor()
     {
         // 🌟 กุญแจย้ายไปอยู่ "คลังของสำคัญ" แยกจากกระเป๋าแล้ว (ไม่กินช่อง ทิ้งไม่ได้)
-        // Consume() จะเช็คให้ว่ามีกุญแจตรงรหัสไหม และหักออกให้เองถ้ากุญแจตั้ง consumeOnUse ไว้
-        IKeyItemHolder keys = ServiceLocator.Get<IKeyItemHolder>();
+        IKeyItemHolder keys = ServiceLocator.GetOptional<IKeyItemHolder>();
 
+        // ตอนอยู่ในโหมด PTSD ห้ามใช้กุญแจปลดล็อกประตู (ไม่หักกุญแจ และประตูยังคงล็อกอยู่)
+        if (IsUnlockBlockedByPtsd())
+        {
+            if (keys != null && keys.Has(requiredDoorID))
+                ShowPtsdLockedFeedback();
+            else
+                ShowLockedFeedback();
+            return;
+        }
+
+        // Consume() จะเช็คให้ว่ามีกุญแจตรงรหัสไหม และหักออกให้เองถ้ากุญแจตั้ง consumeOnUse ไว้
         if (keys != null && keys.Consume(requiredDoorID))
         {
             isUnlocked = true;
@@ -161,15 +216,7 @@ public class DoorController : MonoBehaviour
         }
 
         // ไม่มีกุญแจ (หรือยังไม่มี KeyItemHolder ในซีน)
-        // [Claude 2026-11-14] เดิมขึ้นข้อความอังกฤษมุมจอ → เจ้าของสั่ง: ตัวละครพูดเป็นบทพูด + ผ่านระบบแปลภาษา
-        IDialogueService dialogue = ServiceLocator.GetOptional<IDialogueService>();
-        if (dialogue != null)
-        {
-            if (!dialogue.IsPlaying)
-                StartCoroutine(dialogue.PlaySimple(string.IsNullOrEmpty(lockedTextKey) ? "DOOR_LOCKED" : lockedTextKey, 2.5f));
-            return;
-        }
-        ShowNotification($"The door is locked! need <color=yellow>{keyNameForPlayer}</color>");   // สำรอง: ซีนที่ไม่มีระบบบทพูด
+        ShowLockedFeedback();
     }
 
     /// <summary>[นา 2026-11-24] มอนเดินมาชนประตูที่ปิดแต่ไม่ล็อก → ผลักเปิด (เดิมมอนเดินทะลุบานที่ปิดอยู่)
