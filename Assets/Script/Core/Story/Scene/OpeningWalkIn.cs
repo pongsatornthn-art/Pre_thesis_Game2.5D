@@ -60,10 +60,13 @@ public class OpeningWalkIn : MonoBehaviour
         Vector2 dir = new Vector2(flat.x, flat.z).normalized;
         PlayerAnimationController.ScriptedMove = dir;
 
-        // เดินตามฟิสิกส์ (MovePosition) — กล้องตามนุ่ม ๆ ชนอะไรก็ไม่ติด
-        while (player != null && (player.transform.position - target).sqrMagnitude > 0.0025f)
+        // เดินตามฟิสิกส์ (MovePosition) — กล้องตามนุ่ม ๆ + มีเวลาสูงสุดกันค้างถาวรถ้าชนขอบ/ความสูงเพี้ยน
+        float maxWalkTime = (flat.magnitude / Mathf.Max(walkSpeed, 0.5f)) + 2f;
+        float walked = 0f;
+        while (player != null && walked < maxWalkTime && (player.transform.position - target).sqrMagnitude > 0.0025f)
         {
             yield return new WaitForFixedUpdate();
+            walked += Time.fixedDeltaTime;
             Vector3 next = Vector3.MoveTowards(player.transform.position, target, walkSpeed * Time.fixedDeltaTime);
             if (rb != null) rb.MovePosition(next); else player.transform.position = next;
         }

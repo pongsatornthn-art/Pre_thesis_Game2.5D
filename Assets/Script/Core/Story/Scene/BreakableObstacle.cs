@@ -44,6 +44,8 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
     public float smashPromptHeight = 1.5f;
 
     [Header("จำสถานะ (เซฟ)")]
+    [Tooltip("ติ๊ก = จำว่าพังแล้วในเซฟ (ทางขวาง/แม่กุญแจ) · ไม่ติ๊ก = รีเซ็ตกลับมาใช้ซ้ำได้เมื่อโหลดซีนใหม่ (กับดัก)")]
+    public bool persistBrokenState = true;
     [Tooltip("ธงที่ขึ้นเมื่อพังแล้ว — เว้นว่างได้ จะใช้ Save Key ข้างล่างแทน")]
     public StoryFlagId brokenFlag;
 
@@ -53,9 +55,23 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
     [Header("ตอนพัง")]
     [Tooltip("ของที่จะหายไปเมื่อพัง (เว้นว่าง = ตัวนี้เอง)")]
     public GameObject hideOnBreak;
+    [Tooltip("ซากของที่โชว์ขึ้นมาหลังพัง (เช่น ของตกกองบนพื้น — เว้นว่างได้ · จะถูกซ่อนอัตโนมัติตอนเริ่มซีน)")]
+    public GameObject showOnBreak;
 
     [Tooltip("ประตูที่ปลดล็อกเมื่อพัง (ใช้กับแม่กุญแจ)")]
     public DoorController unlockDoor;
+
+    [Header("กับดัก/ของตกใส่ผี (ต่อยอดด่านอื่น เช่น ยิงของบนกำแพงตกใส่ผี)")]
+    [Tooltip("ติ๊ก = เมื่อพังจะทำดาเมจและสตั๊นผี (ทั้ง Minion และ Stalker) ในรัศมีจุดตก")]
+    public bool damageEnemiesOnBreak = false;
+    [Tooltip("จุดตกกระแทกบนพื้น (เว้นว่าง = ตำแหน่งของวัตถุนี้เอง)")]
+    public Transform impactPoint;
+    [Tooltip("รัศมีโดนผีรอบจุดตก (เมตร)")]
+    [Min(0.5f)] public float impactRadius = 2.8f;
+    [Tooltip("ดาเมจที่ทำกับมินเนียน")]
+    [Min(0)] public int enemyDamage = 50;
+    [Tooltip("ระยะเวลาสตั๊นทั้งมินเนียนและบอส Stalker (วินาที)")]
+    [Min(0f)] public float enemyStunSeconds = 3.5f;
 
     [Tooltip("เอฟเฟกต์ตอนแตก (ฝุ่น/เศษไม้) — ต้องวางเป็น 'พี่น้อง' ไม่ใช่ลูก ไม่งั้นหายไปพร้อมกัน")]
     public ParticleSystem breakFx;
@@ -99,6 +115,7 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
 
     private void OnEnable()
     {
+        if (showOnBreak != null && !IsBroken) showOnBreak.SetActive(false);
         StartCoroutine(SyncNextFrame());
     }
 
@@ -108,6 +125,7 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
         yield return null;
         while (SaveRestoreScope.IsBusy) yield return null;
 
+        if (!persistBrokenState) yield break;
         IStoryFlags flags = ServiceLocator.GetOptional<IStoryFlags>();
         if (flags != null && HasBrokenFlag(flags))
         {
@@ -244,20 +262,53 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
         if (IsBroken) return;
         IsBroken = true;
 
-        IStoryFlags flags = ServiceLocator.GetOptional<IStoryFlags>();
-        if (flags != null)
+        if (persistBrokenState)
         {
-            if (brokenFlag != null) flags.Set(brokenFlag);
-            else if (!string.IsNullOrEmpty(saveKey)) flags.SetKey(saveKey);
+            IStoryFlags flags = ServiceLocator.GetOptional<IStoryFlags>();
+            if (flags != null)
+            {
+                if (brokenFlag != null) flags.Set(brokenFlag);
+                else if (!string.IsNullOrEmpty(saveKey)) flags.SetKey(saveKey);
+            }
         }
 
+        if (damageEnemiesOnBreak) ApplyEnemyImpact();
         ApplyBroken(playEffects: true);
         onBroken?.Invoke();
+    }
+
+    /// <summary>ทำดาเมจและสตั๊นผีรอบจุดตก (ใช้กับกับดักยิงของหล่นใส่ผี)</summary>
+    private void ApplyEnemyImpact()
+    {
+        Vector3 center = impactPoint != null ? impactPoint.position : transform.position;
+        float r2 = impactRadius * impactRadius;
+
+        foreach (PTSDMonsterAI m in FindObjectsByType<PTSDMonsterAI>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (m == null || !m.isActiveAndEnabled) continue;
+            Vector3 d = m.transform.position - center; d.y = 0f;
+            if (d.sqrMagnitude > r2) continue;
+
+            if (enemyDamage > 0) m.TakeDamage(enemyDamage, isHeavyAttack: true);
+            if (enemyStunSeconds > 0f && m.CurrentHealth > 0 && m.gameObject.activeInHierarchy)
+                m.ChangeState(new StateStun(enemyStunSeconds));
+        }
+
+        foreach (StalkerAI s in FindObjectsByType<StalkerAI>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (s == null || !s.isActiveAndEnabled) continue;
+            Vector3 d = s.transform.position - center; d.y = 0f;
+            if (d.sqrMagnitude > r2) continue;
+
+            if (enemyStunSeconds > 0f)
+                s.ChangeState(new StalkerStateStun(enemyStunSeconds));
+        }
     }
 
     private void ApplyBroken(bool playEffects)
     {
         if (unlockDoor != null) unlockDoor.isUnlocked = true;
+        if (showOnBreak != null) showOnBreak.SetActive(true);
 
         if (playEffects)
         {
@@ -307,4 +358,15 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
         shakeTarget.localPosition = shakeBase;
         shakeRoutine = null;
     }
+
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        if (!damageEnemiesOnBreak) return;
+        Vector3 c = impactPoint != null ? impactPoint.position : transform.position;
+        Gizmos.color = new Color(1f, 0.45f, 0.1f, 0.85f);
+        Gizmos.DrawWireSphere(c, impactRadius);
+        if (impactPoint != null) Gizmos.DrawLine(transform.position, c);
+    }
+#endif
 }

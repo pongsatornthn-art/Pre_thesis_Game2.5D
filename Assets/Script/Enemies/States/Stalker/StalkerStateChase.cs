@@ -126,7 +126,7 @@ public class StalkerStateChase : IStalkerState
         }
 
         // [2026-11-21] จับได้เฉพาะไม่มีกำแพงคั่น (เดิมยืนคนละฝั่งผนังก็จับได้)
-        if (Vector3.Distance(ai.transform.position, ai.PlayerTransform.position) <= ai.killDistance && ai.ClearLineTo(ai.PlayerTransform.position))
+        if (!HidingSpot.IsPlayerHidden && Vector3.Distance(ai.transform.position, ai.PlayerTransform.position) <= ai.killDistance && ai.ClearLineTo(ai.PlayerTransform.position))
         {
             ai.CatchPlayer(); // [แก้โดย Claude 2026-11-11] จุดจับเดียว — มีหน้ามือผีของปอใช้อันนั้น ไม่มีค่อยใช้กด E เดิม
         }

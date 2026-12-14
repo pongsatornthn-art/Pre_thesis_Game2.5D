@@ -108,6 +108,17 @@ public class ItemHighlight : MonoBehaviour
     private static PlayerInteraction cachedInteraction;
     private ItemPickup ownPickup;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        pickupCandidates.Clear();
+        resolvedFrame = -1;
+        resolvedTarget = null;
+        cachedInteraction = null;
+        cachedPlayer = null;
+        materials.Clear();
+    }
+
     private void Awake()
     {
         ownPickup = GetComponentInParent<ItemPickup>();
@@ -454,6 +465,6 @@ public class ItemHighlight : MonoBehaviour
 
     private void Warn(string shaderName)
     {
-        Debug.LogError($"[ItemHighlight] หา shader '{shaderName}' ไม่เจอ — วางไฟล์ .shader ไว้ในโฟลเดอร์ชื่อ Resources (เช่น Assets/Art/Shaders/Resources/)", this);
+        Debug.LogError($"[ItemHighlight] หา shader '{shaderName}' ไม่เจอ — ใส่ไว้ใน Project Settings > Graphics > Always Included Shaders หรือโฟลเดอร์ Resources", this);
     }
 }

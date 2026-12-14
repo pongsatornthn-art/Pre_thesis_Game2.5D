@@ -158,7 +158,7 @@ public class StalkerAI : MonoBehaviour, IDamageable
     /// </summary>
     public void CatchPlayer()
     {
-        if (isInMinigame) return;
+        if (isInMinigame || HidingSpot.IsPlayerHidden) return;
         if (jumpscareUI != null) StartJumpscare();
         else ChangeState(new StalkerStateKill());
     }
@@ -266,6 +266,11 @@ public class StalkerAI : MonoBehaviour, IDamageable
     public void UpdateDetection()
     {
         if (PlayerTransform == null) return;
+        if (HidingSpot.IsPlayerHidden)
+        {
+            Awareness.DecayAwareness();
+            return;
+        }
 
         float distToPlayer = Vector3.Distance(transform.position, PlayerTransform.position);
 

@@ -18,34 +18,42 @@ public class MenuVideoBackground : MonoBehaviour
     [Range(0f, 1f)] [SerializeField] private float volume = 0.8f;
     [Tooltip("ค่อย ๆ ดังขึ้นตอนเปิดเมนูกี่วินาที")]
     [SerializeField] private float fadeInSeconds = 2f;
+    [Tooltip("ภาพนิ่งสำรอง (เว้นว่างได้) — แสดงแทนหากเครื่องผู้เล่นถอดรหัสวิดีโอไม่ได้ จะได้ไม่จอดำ")]
+    [SerializeField] private Texture fallbackTexture;
+    [Tooltip("รอวิดีโอเริ่มสูงสุดกี่วินาทีก่อนสลับไปภาพสำรอง")]
+    [Min(1f)] [SerializeField] private float prepareTimeoutSeconds = 5f;
 
     private RawImage image;
     private VideoPlayer player;
+    private Texture videoTexture;
     private Coroutine fade;
+    private Coroutine watchdog;
+    private bool videoShown;
+    private bool retriedMuted;
 
     private void Awake()
     {
         image = GetComponent<RawImage>();
         player = GetComponent<VideoPlayer>();
+        videoTexture = image.texture;
         image.enabled = false;
-        player.started += OnStarted;
 
-        if (audioOut != null)
-        {
-            // VideoPlayer (Play On Awake) อาจเริ่มเตรียมเล่นก่อนเรา → ตั้งเสียงแล้วไม่ติด · หยุดก่อน ตั้งเสียง แล้ว Start() ค่อยเล่นใหม่
-            player.Stop();
-            player.audioOutputMode = VideoAudioOutputMode.AudioSource;
-            player.controlledAudioTrackCount = 1;
-            player.EnableAudioTrack(0, true);
-            player.SetTargetAudioSource(0, audioOut);
-            audioOut.volume = 0f;
-        }
-        else player.audioOutputMode = VideoAudioOutputMode.None;
+        player.playOnAwake = false;
+        player.prepareCompleted += OnPrepared;
+        player.started += OnStarted;
+        player.errorReceived += OnErrorReceived;
+
+        ConfigureAudio(useAudio: audioOut != null);
     }
 
     private void OnDestroy()
     {
-        if (player != null) player.started -= OnStarted;
+        if (player != null)
+        {
+            player.prepareCompleted -= OnPrepared;
+            player.started -= OnStarted;
+            player.errorReceived -= OnErrorReceived;
+        }
     }
 
     private void Start()
@@ -54,13 +62,119 @@ public class MenuVideoBackground : MonoBehaviour
             && ServiceLocator.GetOptional<IAudioService>() is AudioService service && service.bgmMixerGroup != null)
             audioOut.outputAudioMixerGroup = service.bgmMixerGroup;
 
-        if (!player.isPlaying) player.Play();
+        EnsureTargetTexture();
+        StartPrepare();
     }
 
-    private void OnStarted(VideoPlayer vp)
+    private void Update()
     {
+        // กันกรณี event started ยิงก่อนหรือหลุดเฟรม: ถ้าเล่นอยู่และมีเฟรมแล้วให้เปิดภาพทันที
+        if (!videoShown && player != null && player.isPlaying && player.frame >= 0)
+            ShowVideo();
+    }
+
+    private void ConfigureAudio(bool useAudio)
+    {
+        player.Stop();
+        if (useAudio && audioOut != null)
+        {
+            player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            player.controlledAudioTrackCount = 1;
+            player.EnableAudioTrack(0, true);
+            player.SetTargetAudioSource(0, audioOut);
+            audioOut.volume = 0f;
+        }
+        else
+        {
+            player.audioOutputMode = VideoAudioOutputMode.None;
+        }
+    }
+
+    private void EnsureTargetTexture()
+    {
+        if (player.targetTexture != null && !player.targetTexture.IsCreated())
+            player.targetTexture.Create();
+        if (videoTexture != null && image.texture == null)
+            image.texture = videoTexture;
+    }
+
+    private void StartPrepare()
+    {
+        if (player.clip == null && string.IsNullOrEmpty(player.url))
+        {
+            ShowFallback("ไม่ได้ใส่ VideoClip/URL");
+            return;
+        }
+
+        if (watchdog != null) StopCoroutine(watchdog);
+        watchdog = StartCoroutine(PrepareWatchdogRoutine());
+        player.Prepare();
+    }
+
+    private void OnPrepared(VideoPlayer vp)
+    {
+        if (vp != null && !vp.isPlaying) vp.Play();
+    }
+
+    private void OnStarted(VideoPlayer vp) => ShowVideo();
+
+    private void OnErrorReceived(VideoPlayer vp, string message)
+    {
+        Debug.LogWarning($"[MenuVideoBackground] วิดีโอเมนูมีปัญหา: {message}", this);
+
+        // เครื่องบางเครื่องล้มเพราะตัวถอดรหัสเสียงของ .mov (lpcm) → ลองเล่นใหม่แบบปิดเสียงก่อนยอมแพ้
+        if (!retriedMuted && audioOut != null && vp.audioOutputMode != VideoAudioOutputMode.None)
+        {
+            retriedMuted = true;
+            Debug.LogWarning("[MenuVideoBackground] ลองเปิดวิดีโอเมนูใหม่แบบปิดเสียง...", this);
+            ConfigureAudio(useAudio: false);
+            StartPrepare();
+            return;
+        }
+
+        ShowFallback(message);
+    }
+
+    private IEnumerator PrepareWatchdogRoutine()
+    {
+        float deadline = Time.unscaledTime + prepareTimeoutSeconds;
+        while (!videoShown && Time.unscaledTime < deadline) yield return null;
+        if (!videoShown)
+        {
+            if (!retriedMuted && audioOut != null && player.audioOutputMode != VideoAudioOutputMode.None)
+            {
+                retriedMuted = true;
+                Debug.LogWarning("[MenuVideoBackground] วิดีโอเมนูเตรียมช้าเกินกำหนด — ลองเปิดใหม่แบบปิดเสียง", this);
+                ConfigureAudio(useAudio: false);
+                watchdog = null;
+                StartPrepare();
+                yield break;
+            }
+            ShowFallback("เตรียมวิดีโอเกินเวลาที่กำหนด");
+        }
+        watchdog = null;
+    }
+
+    private void ShowVideo()
+    {
+        if (videoShown) return;
+        videoShown = true;
+        if (watchdog != null) { StopCoroutine(watchdog); watchdog = null; }
+        if (videoTexture != null) image.texture = videoTexture;
         image.enabled = true;
-        FadeTo(volume, fadeInSeconds);
+        if (player.audioOutputMode == VideoAudioOutputMode.AudioSource)
+            FadeTo(volume, fadeInSeconds);
+    }
+
+    private void ShowFallback(string reason)
+    {
+        if (videoShown) return;
+        Debug.LogWarning($"[MenuVideoBackground] แสดงภาพสำรองแทนวิดีโอ ({reason})", this);
+        if (fallbackTexture != null)
+        {
+            image.texture = fallbackTexture;
+            image.enabled = true;
+        }
     }
 
     /// <summary>เสียงวิดีโอค่อย ๆ เงียบ (ตอนเข้าเกม)</summary>

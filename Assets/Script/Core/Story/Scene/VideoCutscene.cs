@@ -92,25 +92,48 @@ public class VideoCutscene : CutsceneBase
             yield break;
         }
 
-        player.Prepare();
-        while (!player.isPrepared && !skipRequested) yield return null;
-
-        if (panel != null) panel.Show(); else SetSelfAlpha(true);
-        if (!skipRequested) { player.Play(); started = true; }
-
-        // จบเมื่อ: เล่นถึงท้ายคลิป หรือกดข้าม (ใช้เวลาจริง ไม่สนการหยุดเวลาในเกม)
-        double length = player.length;
-        while (!skipRequested)
+        bool videoFailed = false;
+        void OnVideoError(VideoPlayer _, string msg)
         {
-            if (player.isPrepared && length > 0 && player.time >= length - 0.05) break;
-            if (player.isPrepared && !player.isPlaying && player.frame > 0 && (ulong)player.frame >= player.frameCount - 1) break;
-            yield return null;
+            Debug.LogWarning($"[VideoCutscene] '{name}' เล่นวิดีโอไม่ได้ ({msg}) — ข้ามคัทซีนอัตโนมัติ", this);
+            videoFailed = true;
         }
 
-        started = false;
-        player.Stop();
-        running = null;
-        if (panel != null) panel.Hide(); else SetSelfAlpha(false);
+        player.errorReceived += OnVideoError;
+        try
+        {
+            player.Prepare();
+            float deadline = Time.unscaledTime + 5f;
+            while (!player.isPrepared && !skipRequested && !videoFailed && Time.unscaledTime < deadline)
+                yield return null;
+
+            if (videoFailed || !player.isPrepared)
+            {
+                if (!videoFailed && !skipRequested)
+                    Debug.LogWarning($"[VideoCutscene] '{name}' เตรียมวิดีโอเกินเวลาที่กำหนด — ข้ามคัทซีนอัตโนมัติ", this);
+                yield break;
+            }
+
+            if (panel != null) panel.Show(); else SetSelfAlpha(true);
+            if (!skipRequested) { player.Play(); started = true; }
+
+            // จบเมื่อ: เล่นถึงท้ายคลิป หรือกดข้าม (ใช้เวลาจริง ไม่สนการหยุดเวลาในเกม)
+            double length = player.length;
+            while (!skipRequested && !videoFailed)
+            {
+                if (player.isPrepared && length > 0 && player.time >= length - 0.05) break;
+                if (player.isPrepared && !player.isPlaying && player.frame > 0 && (ulong)player.frame >= player.frameCount - 1) break;
+                yield return null;
+            }
+        }
+        finally
+        {
+            player.errorReceived -= OnVideoError;
+            started = false;
+            player.Stop();
+            running = null;
+            if (panel != null) panel.Hide(); else SetSelfAlpha(false);
+        }
     }
 
     private void SetSelfAlpha(bool visible)

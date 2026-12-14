@@ -39,6 +39,46 @@ public static class MapBuilderFloor
         return list;
     }
 
+    /// <summary>บังคับ Texture บน Material พื้นให้เป็น WrapMode.Repeat — กันปัญหา TextureType=Sprite (Clamp) ทำให้ลายพื้นยืดเป็นสีเรียบเมื่อ UV เกิน 0..1</summary>
+    public static bool EnsureRepeatTexture(Material m)
+    {
+        if (m == null) return false;
+        bool changed = false;
+        Texture baseTex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+        Texture mainTex = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : m.mainTexture;
+
+        if (EnsureTextureRepeat(baseTex)) changed = true;
+        if (mainTex != baseTex && EnsureTextureRepeat(mainTex)) changed = true;
+        return changed;
+    }
+
+    private static bool EnsureTextureRepeat(Texture tex)
+    {
+        if (tex == null) return false;
+        string path = AssetDatabase.GetAssetPath(tex);
+        if (string.IsNullOrEmpty(path)) return false;
+        TextureImporter imp = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (imp == null) return false;
+        if (imp.wrapMode == TextureWrapMode.Repeat && imp.wrapModeU == TextureWrapMode.Repeat && imp.wrapModeV == TextureWrapMode.Repeat)
+            return false;
+
+        imp.wrapMode = TextureWrapMode.Repeat;
+        imp.wrapModeU = TextureWrapMode.Repeat;
+        imp.wrapModeV = TextureWrapMode.Repeat;
+        imp.SaveAndReimport();
+        Debug.Log($"[MapBuilderFloor] ตั้งค่า Wrap Mode = Repeat ให้ลายพื้น: {path}");
+        return true;
+    }
+
+    /// <summary>แก้ Wrap Mode ของลายพื้นทั้งหมดในโฟลเดอร์ให้เป็น Repeat</summary>
+    public static int FixAllFloorTextures()
+    {
+        int fixedCount = 0;
+        foreach (Material m in FindFloorMaterials())
+            if (EnsureRepeatTexture(m)) fixedCount++;
+        return fixedCount;
+    }
+
     /// <summary>สร้างพื้นสี่เหลี่ยมจากมุม a ถึงมุม b (ใช้แค่ XZ) ที่ความสูง y</summary>
     public static GameObject Create(Vector3 a, Vector3 b, float y, Settings s)
     {
@@ -68,6 +108,15 @@ public static class MapBuilderFloor
         MapBuilderLight.EnsureFolder(MeshFolder);
         string path = AssetDatabase.GenerateUniqueAssetPath($"{MeshFolder}/{Safe(s.floorName)}.asset");
         AssetDatabase.CreateAsset(mesh, path);
+        AssetDatabase.SaveAssets();
+
+        Material mat = s.material;
+        if (mat == null)
+        {
+            List<Material> fallback = FindFloorMaterials();
+            if (fallback.Count > 0) mat = fallback[0];
+        }
+        if (mat != null) EnsureRepeatTexture(mat);
 
         GameObject go = new GameObject(s.floorName);
         Undo.RegisterCreatedObjectUndo(go, "Map Builder: Floor");
@@ -78,7 +127,7 @@ public static class MapBuilderFloor
         go.transform.localScale = Vector3.one;
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         MeshRenderer mr = go.AddComponent<MeshRenderer>();
-        if (s.material != null) mr.sharedMaterial = s.material;
+        if (mat != null) mr.sharedMaterial = mat;
         if (s.collider)
         {
             BoxCollider bc = go.AddComponent<BoxCollider>();
@@ -102,14 +151,21 @@ public static class MapBuilderFloor
     public static void SetMaterial(Transform[] sel, Material m)
     {
         if (m == null) return;
+        EnsureRepeatTexture(m);
+        var visited = new HashSet<MeshRenderer>();
         foreach (Transform t in sel)
         {
-            MeshRenderer r = t.GetComponent<MeshRenderer>();
-            if (r == null) continue;
-            Undo.RecordObject(r, "Map Builder: Floor Material");
-            Material[] mats = r.sharedMaterials;
-            for (int i = 0; i < mats.Length; i++) mats[i] = m;
-            r.sharedMaterials = mats.Length > 0 ? mats : new[] { m };
+            if (t == null) continue;
+            foreach (MeshRenderer r in t.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r == null || !visited.Add(r)) continue;
+                Undo.RecordObject(r, "Map Builder: Floor Material");
+                int count = Mathf.Max(1, r.sharedMaterials.Length);
+                Material[] mats = new Material[count];
+                for (int i = 0; i < count; i++) mats[i] = m;
+                r.sharedMaterials = mats;
+                EditorUtility.SetDirty(r);
+            }
         }
     }
 

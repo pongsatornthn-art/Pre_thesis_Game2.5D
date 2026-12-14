@@ -23,7 +23,7 @@ public static class SaveThumbnail
     public static string PathOf(int slot)
     {
         string name = slot == SaveManager.AutoSlot ? "autosave" : $"save_{slot}";
-        return Path.Combine(Application.persistentDataPath, name + "_thumb.png");
+        return Path.Combine(SaveManager.SaveFolder, name + "_thumb.png");
     }
 
     /// <summary>ถ่ายหน้าจอตอนจบเฟรมนี้ เก็บไว้รอเซฟ (เรียกด้วย StartCoroutine แล้ว yield รอได้)</summary>
@@ -54,6 +54,7 @@ public static class SaveThumbnail
         if (pending == null || slot == SaveManager.AutoSlot) return;
         try
         {
+            Directory.CreateDirectory(SaveManager.SaveFolder);
             File.WriteAllBytes(PathOf(slot), pending.EncodeToPNG());
         }
         catch (System.Exception e)

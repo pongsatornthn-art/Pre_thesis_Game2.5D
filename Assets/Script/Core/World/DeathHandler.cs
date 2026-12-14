@@ -37,6 +37,7 @@ public class DeathHandler : MonoBehaviour
     private void OnPlayerDied(PlayerDiedEvent e)
     {
         if (handling) return;
+        HidingSpot.ForceExitActive();
         StartCoroutine(HandleDeath());
     }
 

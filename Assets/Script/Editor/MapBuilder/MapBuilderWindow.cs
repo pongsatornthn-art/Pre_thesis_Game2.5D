@@ -125,7 +125,12 @@ public class MapBuilderWindow : EditorWindow
         snapGrid = EditorPrefs.GetBool("MapBuilder.SnapGrid", true);
         alignToWall = EditorPrefs.GetBool("MapBuilder.AlignWall", true);
         autoParent = EditorPrefs.GetBool("MapBuilder.AutoParent", true);
+        baseScale = Mathf.Max(0.01f, EditorPrefs.GetFloat("MapBuilder.BaseScale", 1f));
+        wallSnap = EditorPrefs.GetBool("MapBuilder.WallSnap", true);
+        wallSnapRadius = Mathf.Max(0.1f, EditorPrefs.GetFloat("MapBuilder.WallSnapRadius", 1.2f));
+        floor.tileSize = Mathf.Max(0.05f, EditorPrefs.GetFloat("MapBuilder.FloorTileSize", 2f));
         room.blurMaterial = AssetDatabase.LoadAssetAtPath<Material>(MapBuilderRoom.DefaultBlurMat);
+        EnsureFloorMaterial();
         RefreshPalette();
         SceneView.duringSceneGui += OnSceneGUI;
         Selection.selectionChanged += Repaint;
@@ -255,7 +260,11 @@ public class MapBuilderWindow : EditorWindow
         using (new EditorGUI.DisabledScope(autoParent))
             parentOverride = (Transform)EditorGUILayout.ObjectField(parentOverride, typeof(Transform), true);
         EditorGUILayout.EndHorizontal();
+        EditorGUILayout.BeginHorizontal();
         baseScale = Mathf.Max(0.01f, EditorGUILayout.FloatField(new GUIContent("ขนาดพื้นฐาน", "กำแพงในแมพตอนนี้ใช้ 0.5 — ตอนต่อกำแพงจะใช้ขนาดเดียวกับชิ้นที่ไปต่อให้เอง"), baseScale));
+        if (GUILayout.Button("0.5× กำแพง", EditorStyles.miniButtonLeft, GUILayout.Width(68))) baseScale = 0.5f;
+        if (GUILayout.Button("1× ปกติ", EditorStyles.miniButtonRight, GUILayout.Width(54))) baseScale = 1f;
+        EditorGUILayout.EndHorizontal();
         EditorGUILayout.BeginHorizontal();
         wallSnap = EditorGUILayout.ToggleLeft(new GUIContent("ต่อกำแพง (ดูดติดปลาย)", "ชี้ใกล้ปลายกำแพงเดิม → ชิ้นใหม่ต่อท้ายพอดี ทิศ/ความสูง/ขนาดเดียวกัน · R = เลี้ยวมุม 90°"), wallSnap, GUILayout.Width(150));
         using (new EditorGUI.DisabledScope(!wallSnap))
@@ -270,6 +279,9 @@ public class MapBuilderWindow : EditorWindow
             EditorPrefs.SetBool("MapBuilder.SnapGrid", snapGrid);
             EditorPrefs.SetBool("MapBuilder.AlignWall", alignToWall);
             EditorPrefs.SetBool("MapBuilder.AutoParent", autoParent);
+            EditorPrefs.SetFloat("MapBuilder.BaseScale", baseScale);
+            EditorPrefs.SetBool("MapBuilder.WallSnap", wallSnap);
+            EditorPrefs.SetFloat("MapBuilder.WallSnapRadius", wallSnapRadius);
             Reroll();
         }
 
@@ -395,6 +407,7 @@ public class MapBuilderWindow : EditorWindow
     private void StartPainting(bool erase)
     {
         if (!erase && brush == null) { ShowNotification(new GUIContent("เลือก prefab ก่อน")); return; }
+        StopFloor(); StopLight(); StopSound();
         painting = true;
         eraseMode = erase;
         RefreshWallEnds();
@@ -795,17 +808,52 @@ public class MapBuilderWindow : EditorWindow
     // ═════════════════════════════════════════════════════════
     // 4) พื้น
     // ═════════════════════════════════════════════════════════
+    private void EnsureFloorMaterial()
+    {
+        if (floorMats == null || floorMats.Count == 0) floorMats = MapBuilderFloor.FindFloorMaterials();
+        if (floor.material == null)
+        {
+            string savedGuid = EditorPrefs.GetString("MapBuilder.FloorMat", "");
+            if (!string.IsNullOrEmpty(savedGuid))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(savedGuid);
+                if (!string.IsNullOrEmpty(path)) floor.material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            }
+        }
+        if (floor.material == null && floorMats != null && floorMats.Count > 0)
+            floor.material = floorMats[0];
+    }
+
+    private void SaveFloorMaterial(Material m)
+    {
+        floor.material = m;
+        if (m != null)
+        {
+            string path = AssetDatabase.GetAssetPath(m);
+            if (!string.IsNullOrEmpty(path))
+                EditorPrefs.SetString("MapBuilder.FloorMat", AssetDatabase.AssetPathToGUID(path));
+        }
+    }
+
     private void DrawFloorTab()
     {
-        if (floorMats == null) floorMats = MapBuilderFloor.FindFloorMaterials();
+        EnsureFloorMaterial();
         EditorGUILayout.HelpBox("สร้างพื้นห้อง: ลากวาดสี่เหลี่ยมในฉาก หรือเลือกกำแพงรอบห้องแล้วกดสร้าง\n" +
-                                "ลายกระเบื้องคิดตามพิกัดโลก → พื้นหลายชิ้นต่อกันลายไม่เหลื่อม", MessageType.Info);
+                                "ลายกระเบื้องคิดตามพิกัดโลก → พื้นหลายชิ้นต่อกันลายไม่เหลื่อม (ระบบตั้ง Wrap Mode = Repeat ให้อัตโนมัติ)", MessageType.Info);
 
         Header("ลายพื้น");
         EditorGUILayout.BeginHorizontal();
-        floor.material = (Material)EditorGUILayout.ObjectField(floor.material, typeof(Material), false);
-        if (GUILayout.Button("รีเฟรช", EditorStyles.miniButton, GUILayout.Width(50))) floorMats = MapBuilderFloor.FindFloorMaterials();
+        EditorGUI.BeginChangeCheck();
+        Material pickedMat = (Material)EditorGUILayout.ObjectField(floor.material, typeof(Material), false);
+        if (EditorGUI.EndChangeCheck()) SaveFloorMaterial(pickedMat);
+        if (GUILayout.Button("รีเฟรช", EditorStyles.miniButton, GUILayout.Width(50)))
+        {
+            floorMats = MapBuilderFloor.FindFloorMaterials();
+            EnsureFloorMaterial();
+        }
         EditorGUILayout.EndHorizontal();
+        if (floor.material == null)
+            EditorGUILayout.HelpBox("ยังไม่ได้เลือก Material พื้น — เลือกลายด้านล่างก่อนสร้างพื้น", MessageType.Warning);
         float cell = 64f;
         int cols = Mathf.Max(1, Mathf.FloorToInt((position.width - 24f) / (cell + 4f)));
         for (int i = 0; i < floorMats.Count; i += cols)
@@ -814,13 +862,15 @@ public class MapBuilderWindow : EditorWindow
             for (int j = i; j < Mathf.Min(i + cols, floorMats.Count); j++)
             {
                 Material m = floorMats[j];
-                Texture tex = AssetPreview.GetAssetPreview(m);
+                Texture tex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+                if (tex == null) tex = m.mainTexture;
+                if (tex == null) tex = AssetPreview.GetAssetPreview(m);
                 if (tex == null) tex = AssetPreview.GetMiniThumbnail(m);
                 Color old = GUI.backgroundColor;
                 if (m == floor.material) GUI.backgroundColor = new Color(0.35f, 0.75f, 1f);
                 GUIStyle st = new GUIStyle(GUI.skin.button) { imagePosition = ImagePosition.ImageAbove, fontSize = 9, padding = new RectOffset(2, 2, 2, 2) };
                 if (GUILayout.Button(new GUIContent(m.name.Replace("_MT", ""), tex, m.name), st, GUILayout.Width(cell), GUILayout.Height(cell + 14f)))
-                    floor.material = m;
+                    SaveFloorMaterial(m);
                 GUI.backgroundColor = old;
             }
             EditorGUILayout.EndHorizontal();
@@ -828,7 +878,9 @@ public class MapBuilderWindow : EditorWindow
 
         Header("ตั้งค่า");
         floor.floorName = EditorGUILayout.TextField("ชื่อ", floor.floorName);
+        EditorGUI.BeginChangeCheck();
         floor.tileSize = Mathf.Max(0.05f, EditorGUILayout.FloatField(new GUIContent("ลาย 1 รอบ (ม.)", "พื้นเดิมในแมพ ≈ 2 ม."), floor.tileSize));
+        if (EditorGUI.EndChangeCheck()) EditorPrefs.SetFloat("MapBuilder.FloorTileSize", floor.tileSize);
         floor.collider = EditorGUILayout.Toggle(new GUIContent("ใส่ Collider (เดินได้)", "Box Collider บางๆ ใต้พื้น"), floor.collider);
         floor.yOffset = EditorGUILayout.FloatField(new GUIContent("ยกจากพื้นเดิม", "กันพื้นซ้อนกันแล้วกระพริบ"), floor.yOffset);
         floor.inset = EditorGUILayout.FloatField(new GUIContent("หดจากขอบ", "ใช้ตอนสร้างจากกำแพง: หดเข้ามาครึ่งความหนากำแพง"), floor.inset);
@@ -857,11 +909,19 @@ public class MapBuilderWindow : EditorWindow
                 if (GUILayout.Button("เปลี่ยนลายพื้นของที่เลือกเป็นลายนี้"))
                     MapBuilderFloor.SetMaterial(sel, floor.material);
         }
+
+        EditorGUILayout.Space(4);
+        if (GUILayout.Button(new GUIContent("แก้ลายพื้นยืด (ตั้ง Repeat ทุกไฟล์ในโฟลเดอร์พื้น)", "แก้ไฟล์รูปพื้นที่เป็น Clamp ให้เป็น Repeat เพื่อไม่ให้ลายยืดเป็นสีเรียบ")))
+        {
+            int n = MapBuilderFloor.FixAllFloorTextures();
+            ShowNotification(new GUIContent(n > 0 ? $"แก้ Wrap Mode เป็น Repeat แล้ว {n} ไฟล์" : "ลายพื้นทุกไฟล์เป็น Repeat อยู่แล้ว"));
+        }
     }
 
     private void StartFloor()
     {
-        StopPainting(); StopLight();
+        EnsureFloorMaterial();
+        StopPainting(); StopLight(); StopSound();
         floorDrawing = true; floorDragging = false;
         Tools.hidden = true;
         SceneView.lastActiveSceneView?.Focus();

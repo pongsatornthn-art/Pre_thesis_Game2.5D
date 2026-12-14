@@ -27,6 +27,12 @@ public class EnterPtsdAction : IStoryAction
             yield break;
         }
 
+        if (mode == WorldMode.Real)
+        {
+            Debug.LogWarning("[EnterPtsdAction] mode ถูกตั้งเป็น Real (ไม่ใช่ PtsdSurvival/PtsdNarrative) — ข้ามเพื่อไม่ให้ผู้เล่นค้าง");
+            yield break;
+        }
+
         world.EnterPtsd(mode);
 
         if (waitForWorldSwap)

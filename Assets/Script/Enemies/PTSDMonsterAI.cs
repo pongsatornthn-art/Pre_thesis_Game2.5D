@@ -58,6 +58,7 @@ public class PTSDMonsterAI : MonoBehaviour, IDamageable
     /// <summary>ใช้ท่าตะครุบตอนนี้ได้ไหม (สตามิน่าผู้เล่นต่ำ + พ้นคูลดาวน์ + มีมินิเกมในซีน + ไม่มีใครจับผู้เล่นอยู่)</summary>
     public bool CanGrab()
     {
+        if (HidingSpot.IsPlayerHidden) return false;
         if (playerScript == null || Time.time < nextGrabTime) return false;
         if (MinionGrabStruggle.Instance == null || MinionGrabStruggle.AnyActive) return false;
         return playerScript.StaminaRatio * 100f <= grabStaminaThreshold;
@@ -432,6 +433,11 @@ public class PTSDMonsterAI : MonoBehaviour, IDamageable
     public void UpdateDetection()
     {
         if (PlayerTransform == null) return;
+        if (HidingSpot.IsPlayerHidden)
+        {
+            Awareness.DecayAwareness();
+            return;
+        }
         
         float distToPlayer = Vector3.Distance(transform.position, PlayerTransform.position);
         bool canSeeOrHear = false;
@@ -494,7 +500,7 @@ public class PTSDMonsterAI : MonoBehaviour, IDamageable
     /// <summary>[2026-11-21] ไม่มีกำแพงคั่นระหว่างมอนกับผู้เล่น — ใช้ก่อนเริ่มตี/ตะครุบ (กันพุ่งใส่กำแพงตอนผู้เล่นอยู่อีกห้องชิดผนัง)</summary>
     public bool ClearLineToPlayer()
     {
-        if (PlayerTransform == null) return false;
+        if (PlayerTransform == null || HidingSpot.IsPlayerHidden) return false;
         return !WallBetween(transform.position + Vector3.up * 1f, PlayerTransform.position + Vector3.up * 1f);
     }
 

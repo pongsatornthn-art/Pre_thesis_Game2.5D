@@ -64,7 +64,7 @@ public class StateAttack : IMonsterState
                 ai.hasSuperArmor = false;
                 
                 // ตรวจสอบระยะผู้เล่น ถ้าอยู่ใกล้จะจับขาทำดาเมจและสตัน (ตาม GDD)
-                if (Vector3.Distance(ai.transform.position, ai.PlayerTransform.position) <= 2.5f)
+                if (!HidingSpot.IsPlayerHidden && Vector3.Distance(ai.transform.position, ai.PlayerTransform.position) <= 2.5f)
                 {
                     PlayerMovement p = ai.PlayerTransform.GetComponent<PlayerMovement>();
                     if (p != null) 
@@ -113,7 +113,7 @@ public class StateAttack : IMonsterState
             }
             
             // ระหว่างที่กำลังพุ่ง ให้สแกนเช็คว่าร่างกายชนผู้เล่นหรือยัง
-            if (!hasHitPlayer)
+            if (!hasHitPlayer && !HidingSpot.IsPlayerHidden)
             {
                 // ใช้ OverlapSphere รัศมี 1.2 รอบตัวมอนสเตอร์ ถ้าระยะชนถึงผู้เล่น ให้ทำดาเมจ
                 // [2026-11-21] แก้บั๊ก: playerMask ใน prefab = เลเยอร์ "Payer" แต่ตัวผู้เล่นอยู่เลเยอร์ Default → ตีปกติไม่เคยโดน

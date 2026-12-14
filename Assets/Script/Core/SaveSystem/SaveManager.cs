@@ -126,10 +126,44 @@ public class SaveManager : MonoBehaviour
 
     #region Slots
 
+    /// <summary>โฟลเดอร์เก็บเซฟ: แยก EditorSaves ใน Unity Editor เพื่อไม่ให้เซฟตอนทดสอบติดไปกับ Build (.exe)</summary>
+    public static string SaveFolder =>
+#if UNITY_EDITOR
+        Path.Combine(Application.persistentDataPath, "EditorSaves");
+#else
+        Application.persistentDataPath;
+#endif
+
     private static string SlotFileName(int slot) => slot == AutoSlot ? "autosave" : $"save_{slot}";
-    private static string SlotPath(int slot) => Path.Combine(Application.persistentDataPath, SlotFileName(slot) + ".json");
-    private static string BackupPath(int slot) => Path.Combine(Application.persistentDataPath, SlotFileName(slot) + ".bak");
-    private static string TempPath(int slot) => Path.Combine(Application.persistentDataPath, SlotFileName(slot) + ".tmp");
+    private static string SlotPath(int slot) => Path.Combine(SaveFolder, SlotFileName(slot) + ".json");
+    private static string BackupPath(int slot) => Path.Combine(SaveFolder, SlotFileName(slot) + ".bak");
+    private static string TempPath(int slot) => Path.Combine(SaveFolder, SlotFileName(slot) + ".tmp");
+
+    /// <summary>ลบไฟล์เซฟทั้งหมดในโฟลเดอร์ที่ระบุ (เว้นว่าง = SaveFolder ปัจจุบัน) — คืนจำนวนไฟล์ที่ลบ</summary>
+    public static int DeleteAllSaveFiles(string folder = null)
+    {
+        string dir = string.IsNullOrEmpty(folder) ? SaveFolder : folder;
+        if (!Directory.Exists(dir)) return 0;
+
+        string[] patterns = { "save_*.json", "save_*.bak", "save_*.tmp", "save_*_thumb.png", "autosave.json", "autosave.bak", "autosave.tmp", "autosave_thumb.png" };
+        int deleted = 0;
+        foreach (string pattern in patterns)
+        {
+            foreach (string file in Directory.GetFiles(dir, pattern, SearchOption.TopDirectoryOnly))
+            {
+                try
+                {
+                    File.Delete(file);
+                    deleted++;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[SaveManager] ลบไฟล์ '{file}' ไม่สำเร็จ: {e.Message}");
+                }
+            }
+        }
+        return deleted;
+    }
 
     private bool IsValidSlot(int slot) => slot == AutoSlot || (slot >= 0 && slot < manualSlotCount);
 
@@ -318,6 +352,7 @@ public class SaveManager : MonoBehaviour
 
     private static void WriteAtomic(int slot, string json)
     {
+        Directory.CreateDirectory(SaveFolder);
         string path = SlotPath(slot);
         string temp = TempPath(slot);
         File.WriteAllText(temp, json);

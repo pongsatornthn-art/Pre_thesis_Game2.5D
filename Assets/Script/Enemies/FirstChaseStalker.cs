@@ -336,7 +336,7 @@ public class FirstChaseStalker : MonoBehaviour
         }
 
         // จับได้
-        if (Vector3.Distance(me, target) <= catchDistance)
+        if (!HidingSpot.IsPlayerHidden && Vector3.Distance(me, target) <= catchDistance)
         {
             StartCoroutine(CaughtRoutine());
             return;
