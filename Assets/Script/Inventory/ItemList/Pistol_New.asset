@@ -24,7 +24,7 @@ MonoBehaviour:
   equippedSprite: {fileID: 0}
   itemNameKey: 
   descriptionKey: 
-  damage: 15
+  damage: 35
   attackRange: 20
   lightAttackCooldown: 0.5
   knockback: 1
@@ -42,7 +42,7 @@ MonoBehaviour:
   steadySpreadMultiplier: 0.35
   steadyFocusSpeedMultiplier: 2
   aimAssistRadius: 0.6
-  critMultiplier: 2
+  critMultiplier: 1.5
   critHitSfx: {fileID: 0}
   fireSfx: {fileID: 8300000, guid: 8fa8334fd9027804bac43a614696b8f6, type: 3}
   emptySfx: {fileID: 8300000, guid: 6279992a993938a4a91fc36f17dd21df, type: 3}

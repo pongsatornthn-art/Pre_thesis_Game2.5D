@@ -25,12 +25,12 @@ MonoBehaviour:
   itemNameKey: 
   descriptionKey: 
   damage: 12
-  heavyAttackDamage: 67
+  heavyAttackDamage: 45
   attackRange: 1.5
   lightAttackCooldown: 0.6
   heavyAttackCooldown: 1.7
   staminaCost: 30
-  heavyStaminaCost: 100
+  heavyStaminaCost: 50
   knockback: 3
   maxDurability: 100
   weaponAnimatorOverride: {fileID: 22100000, guid: 0ee64d4b049945546b3cacc3147aabad, type: 2}

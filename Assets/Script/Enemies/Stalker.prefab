@@ -648,7 +648,7 @@ MonoBehaviour:
   requiredInputButton: 101
   postEscapeTeleportRadius: 15
   sightRadius: 7
-  sightAngle: 70
+  sightAngle: 180
   soundSenseRadius: 6
   instantNoticeRadius: 2
   obstacleMask:
