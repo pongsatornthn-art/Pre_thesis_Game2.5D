@@ -14,6 +14,9 @@ public class GameSaveData
     // หัวช่องเซฟ — หน้าจอเลือกช่องโชว์ได้โดยไม่ต้องโหลดเกม
     public int slot;
     public string sceneName;
+
+    // [2026-12-14 v4] พื้นที่ที่ซ้อนอยู่ตอนเซฟ (IAreaService) — "" = อยู่ในซีนหลัก · เซฟเก่าไม่มีช่องนี้ = "" ตามเดิม
+    public string currentArea;
     public string savedAtUtc;
     public float playTimeSeconds;
     public string locationKey;
@@ -65,7 +68,7 @@ public class ComponentSaveData
 /// </summary>
 public class SaveManager : MonoBehaviour
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;   // [2026-12-14] 4 = มี currentArea + ความจำของในพื้นที่ที่ปิดอยู่
     public const int AutoSlot = -1;
     public const string BlockedInPtsdKey = "SAVE_BLOCKED_PTSD";
 
@@ -283,37 +286,53 @@ public class SaveManager : MonoBehaviour
             gameData.playerRotation = pose.rotation;
         }
 
-        // 1. กวาดสายตาหาทุกวัตถุในฉากที่มีรหัส UUID — รวมของที่ถูกซ่อนอยู่ด้วย
+        // 1. กวาดสายตาหาทุกวัตถุในฉากที่มีรหัส UUID — รวมของที่ถูกซ่อนอยู่ด้วย (ทุกซีนที่เปิดอยู่ รวมพื้นที่ที่ซ้อน)
         foreach (var entity in FindAllEntities())
         {
-            if (string.IsNullOrEmpty(entity.UUID)) continue;
+            EntitySaveData entityData = CaptureEntity(entity);
+            if (entityData != null) gameData.entities.Add(entityData);
+        }
 
-            EntitySaveData entityData = new EntitySaveData { uuid = entity.UUID };
-
-            // 2. ดึงสคริปต์ทุกอันในวัตถุนั้น ที่มีป้าย ISaveable
-            foreach (var saveable in entity.GetComponents<ISaveable>())
-            {
-                string typeName = saveable.GetType().Name;
-                string stateJson;
-                try
-                {
-                    stateJson = saveable.CaptureState(); // ขอข้อมูลจากสคริปต์นั้นๆ
-                }
-                catch (Exception e)
-                {
-                    // ชิ้นเดียวพัง ห้ามลากทั้งไฟล์เซฟพังตาม
-                    Debug.LogError($"[SaveManager] เซฟ {typeName} บน {entity.name} ไม่สำเร็จ — ข้ามไป\n{e}", entity);
-                    continue;
-                }
-
-                entityData.components.Add(new ComponentSaveData { componentName = typeName, stateJson = stateJson });
-            }
-
-            // ถ้าวัตถุนั้นมีข้อมูลเซฟ ก็ยัดใส่กระเป๋าใหญ่
-            if (entityData.components.Count > 0) gameData.entities.Add(entityData);
+        // [2026-12-14] พื้นที่ที่ซ้อนอยู่ + ความจำของในพื้นที่ที่ปิดไปแล้ว (ไม่งั้นลิ้นชักใต้ดินที่เปิดไว้จะกลับมาปิดหลังโหลดเซฟ)
+        if (ServiceLocator.TryGet(out IAreaService areas))
+        {
+            gameData.currentArea = areas.CurrentArea;
+            areas.AppendUnloadedStates(gameData.entities);
         }
 
         return gameData;
+    }
+
+    /// <summary>
+    /// [2026-12-14 แยกออกมาให้ AreaService ใช้ด้วย] เก็บความจำของวัตถุ 1 ชิ้น (ทุกสคริปต์ ISaveable บนตัวมัน)
+    /// ไม่มีอะไรให้เก็บ / ไม่มี UUID = null
+    /// </summary>
+    public static EntitySaveData CaptureEntity(SaveableEntity entity)
+    {
+        if (entity == null || string.IsNullOrEmpty(entity.UUID)) return null;
+
+        EntitySaveData entityData = new EntitySaveData { uuid = entity.UUID };
+
+        // ดึงสคริปต์ทุกอันในวัตถุนั้น ที่มีป้าย ISaveable
+        foreach (var saveable in entity.GetComponents<ISaveable>())
+        {
+            string typeName = saveable.GetType().Name;
+            string stateJson;
+            try
+            {
+                stateJson = saveable.CaptureState(); // ขอข้อมูลจากสคริปต์นั้นๆ
+            }
+            catch (Exception e)
+            {
+                // ชิ้นเดียวพัง ห้ามลากทั้งไฟล์เซฟพังตาม
+                Debug.LogError($"[SaveManager] เซฟ {typeName} บน {entity.name} ไม่สำเร็จ — ข้ามไป\n{e}", entity);
+                continue;
+            }
+
+            entityData.components.Add(new ComponentSaveData { componentName = typeName, stateJson = stateJson });
+        }
+
+        return entityData.components.Count > 0 ? entityData : null;
     }
 
     private static void WriteAtomic(int slot, string json)
@@ -411,8 +430,16 @@ public class SaveManager : MonoBehaviour
         PlayTimeSeconds = data.playTimeSeconds;
         CurrentLocationKey = data.locationKey;
 
+        // [2026-12-14] เซฟตอนอยู่ในพื้นที่ซ้อน (เช่น ใต้ดิน) → เปิดพื้นที่นั้นก่อน แล้วค่อยคืนความจำทั้งหมดทีเดียว
+        IAreaService areas = ServiceLocator.TryGet(out IAreaService a) ? a : null;
+        if (areas != null && !string.IsNullOrEmpty(data.currentArea))
+            yield return areas.LoadAreaForRestore(data.currentArea);
+
         RestoreEntities(data);
         RestorePlayerPose(data);
+
+        // ของในพื้นที่ที่ยังไม่เปิด → ฝากไว้ คืนให้ตอนเดินไปถึง
+        if (areas != null) areas.SeedStates(data.entities);
 
         // จุดเริ่มใหม่ในโลก PTSD → พากลับเข้าโลกนั้น (ไฟล์เซฟจริงเป็น Real เสมอ ไม่เข้าเงื่อนไขนี้)
         if (data.worldMode != WorldMode.Real && ServiceLocator.TryGet(out IWorldModeService world))
@@ -433,10 +460,20 @@ public class SaveManager : MonoBehaviour
 
     private void RestoreEntities(GameSaveData data)
     {
+        RestoreEntityStates(FindAllEntities(), data.entities, null);
+    }
+
+    /// <summary>
+    /// [2026-12-14 แยกออกมาให้ AreaService ใช้ด้วย] คืนความจำให้วัตถุในรายการ entities จากข้อมูล states
+    /// listenersIn = แจ้ง ISaveRestoreListener เฉพาะในซีนนี้ (null = ทุกซีน — ตอนโหลดเซฟทั้งเกม)
+    /// </summary>
+    public static void RestoreEntityStates(IEnumerable<SaveableEntity> entities, IEnumerable<EntitySaveData> states, Scene? listenersIn)
+    {
         // ทำสมุดรายชื่อ UUID → วัตถุ ครั้งเดียว (รวมของที่ถูกซ่อน เช่น โลก PTSD ที่ปิดอยู่)
         var entityByUuid = new Dictionary<string, SaveableEntity>();
-        foreach (var entity in FindAllEntities())
+        foreach (var entity in entities)
         {
+            if (entity == null) continue;
             if (string.IsNullOrEmpty(entity.UUID)) continue;
             if (entityByUuid.ContainsKey(entity.UUID))
             {
@@ -448,11 +485,11 @@ public class SaveManager : MonoBehaviour
 
         // จับคู่ข้อมูลกับสคริปต์จริง แล้วเรียงตาม RestoreOrder
         var jobs = new List<(int order, ISaveable saveable, string json, string label, SaveableEntity owner)>();
-        if (data.entities != null)
+        if (states != null)
         {
-            foreach (var entityData in data.entities)
+            foreach (var entityData in states)
             {
-                if (entityData == null || !entityByUuid.TryGetValue(entityData.uuid, out SaveableEntity owner)) continue;
+                if (entityData == null || string.IsNullOrEmpty(entityData.uuid) || !entityByUuid.TryGetValue(entityData.uuid, out SaveableEntity owner)) continue;
 
                 foreach (var saveable in owner.GetComponents<ISaveable>())
                 {
@@ -491,6 +528,7 @@ public class SaveManager : MonoBehaviour
         // ใส่คืนครบแล้วค่อยให้ระบบที่คำนวณจากความจำกลางคิดใหม่ทีเดียว
         foreach (var listener in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
+            if (listenersIn.HasValue && listener.gameObject.scene != listenersIn.Value) continue;
             if (listener is ISaveRestoreListener l) l.OnRestoreCompleted();
         }
     }
