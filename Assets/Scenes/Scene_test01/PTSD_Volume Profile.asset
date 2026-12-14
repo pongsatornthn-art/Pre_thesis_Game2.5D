@@ -108,13 +108,13 @@ MonoBehaviour:
   active: 0
   lift:
     m_OverrideState: 1
-    m_Value: {x: 0.97, y: 1, z: 1.04, w: 0.015}
+    m_Value: {x: 0.93269235, y: 0.9615385, z: 1, w: 0.015}
   gamma:
     m_OverrideState: 1
     m_Value: {x: 1, y: 1, z: 1, w: 0.03}
   gain:
     m_OverrideState: 1
-    m_Value: {x: 1.03, y: 1, z: 0.97, w: 0}
+    m_Value: {x: 1, y: 0.97087383, z: 0.9417476, w: 0}
 --- !u!114 &-227885027685857741
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -219,10 +219,10 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 0.35
   contrast:
     m_OverrideState: 1
-    m_Value: 16
+    m_Value: 28
   colorFilter:
     m_OverrideState: 1
     m_Value: {r: 1, g: 1, b: 1, a: 1}
@@ -297,4 +297,4 @@ MonoBehaviour:
   active: 1
   intensity:
     m_OverrideState: 1
-    m_Value: 0.12
+    m_Value: 0.25

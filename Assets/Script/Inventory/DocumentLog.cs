@@ -128,6 +128,7 @@ public class DocumentLog : MonoBehaviour, IDocumentLog, ISaveable
 
         // โหลดจาก Resources แบบขี้เกียจ — ถ้า Catalog ครบก็ไม่ต้องแตะดิสก์เลย
         DocumentData[] resourceDocs = null;
+        DocumentData[] loadedDocs = null;
 
         foreach (string docId in data.savedDocumentIds)
         {
@@ -151,6 +152,22 @@ public class DocumentLog : MonoBehaviour, IDocumentLog, ISaveable
                     if (resourceDocs[i] != null && resourceDocs[i].documentId == docId)
                     {
                         matchedDoc = resourceDocs[i];
+                        break;
+                    }
+                }
+            }
+
+            // 2.5 [2026-12-11] หาในเอกสารที่ฉากโหลดไว้แล้ว (ของที่วางในฉากอ้างถึง) — ช่อง Catalog ในซีนว่าง
+            //     และ asset ไม่ได้อยู่ใน Resources → เดิมตกไปข้อ 3 โหลดเกมแล้วเอกสารขึ้นแค่ชื่อ Key + "ไม่มีเนื้อหา"
+            if (matchedDoc == null)
+            {
+                if (loadedDocs == null) loadedDocs = Resources.FindObjectsOfTypeAll<DocumentData>();
+                for (int i = 0; i < loadedDocs.Length; i++)
+                {
+                    DocumentData d = loadedDocs[i];
+                    if (d != null && d.documentId == docId && !string.IsNullOrEmpty(d.bodyKey) && d.titleKey != docId)
+                    {
+                        matchedDoc = d;
                         break;
                     }
                 }

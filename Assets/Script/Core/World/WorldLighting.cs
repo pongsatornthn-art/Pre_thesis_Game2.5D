@@ -62,6 +62,27 @@ public class WorldLighting : MonoBehaviour
     [Tooltip("วินาทีที่ใช้ค่อยๆ เปลี่ยน (0 = เปลี่ยนทันที)")]
     [SerializeField, Min(0f)] private float fadeSeconds = 0.6f;
 
+    public enum BossLightStyle { SteadyRedWhenBossNear, FlickerWhenBossNear }
+
+    [Header("ไฟตอนบอสใกล้ (2026-11-30 ตามคอมเมนต์อาจารย์)")]
+    [Tooltip("SteadyRedWhenBossNear = โลก PTSD ไฟขาวนวลปกติ · บอสเข้ามาในระยะ → ไฟช็อตแวบหนึ่ง แล้วแดงค้าง · บอสไป → ค่อยๆ กลับเป็นขาว\n" +
+             "FlickerWhenBossNear = แบบเดิม (ไฟแดงทั้งโลก PTSD + กระพริบตอนบอสใกล้)")]
+    [SerializeField] private BossLightStyle bossLightStyle = BossLightStyle.SteadyRedWhenBossNear;
+    [Tooltip("สีไฟปกติในโลก PTSD (ขาวนวล)")]
+    [SerializeField] private Color ptsdCalmLampColor = new Color(1f, 0.93f, 0.82f);
+    [Tooltip("ย้อมสีขาวนวลแค่ไหน (0 = สีเดิมของหลอด · 1 = ขาวนวลเต็มๆ)")]
+    [SerializeField, Range(0f, 1f)] private float ptsdCalmTintAmount = 0.8f;
+    [Tooltip("สีไฟตอนบอสใกล้")]
+    [SerializeField] private Color bossRedColor = new Color(1f, 0.08f, 0.05f);
+    [Tooltip("ความสว่างตอนแดง เทียบกับปกติ")]
+    [SerializeField, Min(0f)] private float bossRedIntensityMul = 1.1f;
+    [Tooltip("ไฟช็อต (ติดดับรัวๆ) ตอนเพิ่งเปลี่ยนเป็นแดง กี่วินาที (0 = ไม่ช็อต)")]
+    [SerializeField, Min(0f)] private float shortCircuitSeconds = 0.35f;
+    [Tooltip("บอสออกไปแล้ว แดงค้างต่ออีกกี่วินาทีก่อนค่อยๆ กลับเป็นขาว")]
+    [SerializeField, Min(0f)] private float redHoldSeconds = 2f;
+    [Tooltip("วินาทีที่ใช้ค่อยๆ กลับเป็นขาว")]
+    [SerializeField, Min(0.05f)] private float redFadeOutSeconds = 1.2f;
+
     [Header("กระพริบ (โลก PTSD เท่านั้น) — [Claude 2026-11-12] กระพริบ = สัญญาณบอส")]
     [Tooltip("เพลย์เทส: กระพริบหลายแบบพร้อมกัน ผู้เล่นดูไม่ออกว่าอันไหนคือบอสมา → ปิดไว้ ให้กระพริบเฉพาะตอนบอสใกล้")]
     [SerializeField] private bool randomFlickerEnabled = false;
@@ -113,6 +134,10 @@ public class WorldLighting : MonoBehaviour
         public bool sightClear;
         public float flickTimer;
         public float burstUntil;
+
+        public float redAmt;          // [2026-11-30] 0 = ขาวนวล · 1 = แดงเต็ม (บอสใกล้)
+        public float redHoldUntil;
+        public float shortUntil;      // ช็อตอยู่ถึงเมื่อไหร่
 
         public WorldLamp.PtsdState State => tag != null ? tag.inPtsd : WorldLamp.PtsdState.Red;
     }
@@ -205,10 +230,13 @@ public class WorldLighting : MonoBehaviour
             mainLight.color = Color.Lerp(fromMainColor, m.mainLightColor, k);
         }
 
+        bool calmPtsd = mode != WorldMode.Real && bossLightStyle == BossLightStyle.SteadyRedWhenBossNear;
         foreach (Lamp lamp in lamps)
         {
             bool on = mode == WorldMode.Real || lamp.State != WorldLamp.PtsdState.Off;
-            Color targetColor = Color.Lerp(lamp.baseColor, m.lampTint, m.lampTintAmount);
+            Color targetColor = calmPtsd
+                ? Color.Lerp(lamp.baseColor, ptsdCalmLampColor, ptsdCalmTintAmount)   // [2026-11-30] PTSD ปกติ = ขาวนวล (แดงเฉพาะตอนบอสใกล้)
+                : Color.Lerp(lamp.baseColor, m.lampTint, m.lampTintAmount);
             lamp.level = Mathf.Lerp(lamp.fromLevel, on ? lamp.baseIntensity * m.lampMultiplier : 0f, k);
             lamp.color = Color.Lerp(lamp.fromColor, targetColor, k);
             lamp.glowLit = Mathf.Lerp(lamp.fromGlowLit, on ? 1f : 0f, k);
@@ -261,6 +289,8 @@ public class WorldLighting : MonoBehaviour
 
     private void TickFlicker(float dt)
     {
+        if (bossLightStyle == BossLightStyle.SteadyRedWhenBossNear) { TickSteadyRed(dt); return; }
+
         bool inPtsd = current != WorldMode.Real;
         bool shock = inPtsd && Time.time < shockUntil;
         foreach (Lamp lamp in lamps)
@@ -283,6 +313,39 @@ public class WorldLighting : MonoBehaviour
             }
             else if (burst) lamp.flickTimer = lamp.flickOn ? UnityEngine.Random.Range(0.03f, 0.12f) : UnityEngine.Random.Range(0.03f, 0.1f);
             else lamp.flickTimer = lamp.flickOn ? UnityEngine.Random.Range(0.1f, 1.2f) : UnityEngine.Random.Range(0.04f, 0.25f);
+        }
+    }
+
+    /// <summary>[2026-11-30] บอสใกล้ → ไฟช็อตแวบหนึ่งแล้วแดงค้าง · บอสไป → ค้างแดงอีกนิดแล้วค่อยๆ กลับเป็นขาว · ไม่กระพริบถี่</summary>
+    private void TickSteadyRed(float dt)
+    {
+        bool inPtsd = current != WorldMode.Real;
+        foreach (Lamp lamp in lamps)
+        {
+            float near = inPtsd ? DisturbanceAt(lamp) : 0f;
+            if (near > 0f)
+            {
+                if (lamp.redAmt < 0.05f && Time.time >= lamp.redHoldUntil && shortCircuitSeconds > 0f)
+                    lamp.shortUntil = Time.time + shortCircuitSeconds;   // เพิ่งเปลี่ยนเป็นแดง → ช็อต
+                lamp.redHoldUntil = Time.time + redHoldSeconds;
+            }
+
+            bool wantRed = inPtsd && Time.time < lamp.redHoldUntil;
+            float speed = wantRed ? 1f / Mathf.Max(0.05f, shortCircuitSeconds) : 1f / redFadeOutSeconds;
+            lamp.redAmt = Mathf.MoveTowards(lamp.redAmt, wantRed ? 1f : 0f, dt * speed);
+            if (!inPtsd) { lamp.redAmt = 0f; lamp.redHoldUntil = 0f; }
+
+            // ช็อต = ติดดับรัวๆ สั้นๆ ครั้งเดียว · นอกนั้นติดนิ่ง
+            if (Time.time < lamp.shortUntil)
+            {
+                lamp.flickTimer -= dt;
+                if (lamp.flickTimer <= 0f)
+                {
+                    lamp.flickOn = !lamp.flickOn;
+                    lamp.flickTimer = lamp.flickOn ? UnityEngine.Random.Range(0.03f, 0.08f) : UnityEngine.Random.Range(0.02f, 0.06f);
+                }
+            }
+            else { lamp.flickOn = true; lamp.flickTimer = 0f; }
         }
     }
 
@@ -334,6 +397,11 @@ public class WorldLighting : MonoBehaviour
             Color color = lamp.color;
             float level = lamp.level;
             float glowLit = lamp.glowLit;
+            if (lamp.redAmt > 0f && level > 0.001f)   // [2026-11-30] บอสใกล้ = แดงค้าง
+            {
+                color = Color.Lerp(color, bossRedColor, lamp.redAmt);
+                level *= Mathf.Lerp(1f, bossRedIntensityMul, lamp.redAmt);
+            }
             if (LampOverrides.TryGet(lamp.light, out LampOverrides.Entry o))
             {
                 color = Color.Lerp(lamp.color, o.color, o.amount);

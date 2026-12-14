@@ -122,6 +122,7 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
     private void Update()
     {
         if (IsBroken || hitBy == HitBy.Gun) { HideSmashPrompt(); return; }
+        if (unlockDoor != null && unlockDoor.IsUnlockBlockedByPtsd()) { HideSmashPrompt(); return; }
 
         IInteractPromptService prompt = ServiceLocator.GetOptional<IInteractPromptService>();
         if (playerCombat == null) playerCombat = FindFirstObjectByType<PlayerCombat>();
@@ -199,6 +200,14 @@ public class BreakableObstacle : MonoBehaviour, IDamageable
         // ท่อ 1 ครั้งบางทีส่งดาเมจเข้ามา 2 รอบ (hitbox เปิดค้างหลายเฟรม) → นับครั้งเดียวต่อการตี
         if (Time.time - lastHitTime < MinHitInterval) return;
         lastHitTime = Time.time;
+
+        // แม่กุญแจประตู: ตอนเป็น PTSD ปลดล็อกไม่ได้
+        if (unlockDoor != null && unlockDoor.IsUnlockBlockedByPtsd())
+        {
+            Shake();
+            unlockDoor.ShowPtsdLockedFeedback();
+            return;
+        }
 
         if (!AcceptsCurrentWeapon())
         {

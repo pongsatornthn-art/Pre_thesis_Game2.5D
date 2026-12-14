@@ -54,6 +54,8 @@ public class MinionGrabStruggle : MonoBehaviour
 
     private bool active;
     private PTSDMonsterAI minion;
+    /// <summary>[2026-11-30] มินเนียนตัวที่จับผู้เล่นอยู่ (null = ไม่มี) — EnemyFreeze ใช้ยกเว้นตัวนี้</summary>
+    public PTSDMonsterAI GrabbingMinion => active ? minion : null;
     private PlayerMovement player;
     private float value;          // 0..100 ตำแหน่งขีด
     private float zoneMin, zoneMax;

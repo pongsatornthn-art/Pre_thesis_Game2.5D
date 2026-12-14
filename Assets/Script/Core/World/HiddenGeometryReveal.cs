@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// [2026-11-24 นา] เปิดกำแพง/ของที่ระบบกล้องหลักซ่อนไว้ ชั่วคราวตอนมองผ่านกล้อง First-Person (มุม FPS / มุม close-up / ปริศนา)
@@ -17,6 +18,9 @@ public static class HiddenGeometryReveal
 {
     private static readonly HashSet<object> owners = new HashSet<object>();
     private static readonly Dictionary<Renderer, bool> wallStates = new Dictionary<Renderer, bool>();
+    // [2026-12-09] กำแพงที่ถูกซ่อนแบบ "ShadowsOnly" (มองไม่เห็นแต่ยังบังแสง — WallShadowKeeper) ต้องเปิดโหมดเงากลับด้วย
+    //   เดิมเช็คแค่ renderer.enabled → กำแพงพวกนี้ยังล่องหนอยู่ในมุมปริศนา
+    private static readonly HashSet<Renderer> shadowOnlyWalls = new HashSet<Renderer>();
     private static readonly Dictionary<Material, Material> matSnapshots = new Dictionary<Material, Material>();
     private static readonly List<Renderer> tmp = new List<Renderer>();
 
@@ -44,9 +48,18 @@ public static class HiddenGeometryReveal
             if (r == null || wallStates.ContainsKey(r)) continue;
             wallStates[r] = r.enabled;
             r.enabled = true;
+            UnhideShadowOnly(r);
             foreach (Material m in r.sharedMaterials) MakeOpaque(m);
         }
         tmp.Clear();
+    }
+
+    private static void UnhideShadowOnly(Renderer r)
+    {
+        if (r.shadowCastingMode != ShadowCastingMode.ShadowsOnly) return;
+        shadowOnlyWalls.Add(r);
+        r.shadowCastingMode = WallShadowKeeper.OriginalMode(r, ShadowCastingMode.On);
+        if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) r.shadowCastingMode = ShadowCastingMode.On;
     }
 
     /// <summary>เรียกทุกเฟรมระหว่างอยู่มุม FPS — มีสคริปต์ซ่อนซ้ำ (เช่น trigger ห้องทำงานอีกรอบ) = จำไว้ว่าตอนออกต้องซ่อน แล้วเปิดกลับ</summary>
@@ -59,6 +72,7 @@ public static class HiddenGeometryReveal
         {
             if (r == null) continue;
             if (!r.enabled) { wallStates[r] = false; r.enabled = true; }
+            UnhideShadowOnly(r);
             foreach (Material m in r.sharedMaterials) MakeOpaque(m);
         }
         tmp.Clear();
@@ -78,6 +92,10 @@ public static class HiddenGeometryReveal
             Object.Destroy(kv.Value);
         }
         foreach (var kv in wallStates) if (kv.Key != null) kv.Key.enabled = kv.Value;
+        // กำแพงที่ยังมี Trigger สั่งซ่อนอยู่ (ผู้เล่นยังยืนในห้อง) → กลับไปล่องหนแบบยังบังแสง
+        foreach (Renderer r in shadowOnlyWalls)
+            if (r != null && WallShadowKeeper.IsHidden(r)) { r.enabled = true; r.shadowCastingMode = ShadowCastingMode.ShadowsOnly; }
+        shadowOnlyWalls.Clear();
         matSnapshots.Clear();
         wallStates.Clear();
     }
@@ -117,5 +135,5 @@ public static class HiddenGeometryReveal
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() { owners.Clear(); wallStates.Clear(); matSnapshots.Clear(); }
+    private static void ResetStatics() { owners.Clear(); wallStates.Clear(); matSnapshots.Clear(); shadowOnlyWalls.Clear(); }
 }

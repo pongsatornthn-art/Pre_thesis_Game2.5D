@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class PTSDMinigameUI : MonoBehaviour
@@ -57,12 +57,19 @@ public class PTSDMinigameUI : MonoBehaviour
         if (minigamePanel != null) minigamePanel.SetActive(false);
     }
 
+    // [2026-12-10] แก้ "ปล่อยตรงเขียวแล้วนับว่าพลาด"
+    //   1) กล่องเขียว (TargetZoneArea) ในซีนตั้ง Scale X = 2.86 → ที่เห็นกว้างกว่าช่องที่เกมนับจริงเกือบ 3 เท่า
+    //      ปล่อยตรงขอบเขียวที่เห็น = จริงๆ อยู่นอกช่อง → พลาด · ตอนนี้หาร Scale ออก กล่องที่เห็น = ช่องที่นับจริงเป๊ะ
+    //   2) หลอดพื้นหลังถูกเลื่อนไว้ไม่ตรงกลาง (X -6) → ขีดกับกล่องเขียวเลื่อนตามหลอดจริง
+    private float GaugeOffsetX =>
+        backgroundRect != null && cursorRect != null && backgroundRect.parent == cursorRect.parent ? backgroundRect.anchoredPosition.x : 0f;
+
     private void UpdateCursorPosition()
     {
         if (cursorRect == null || backgroundRect == null) return;
 
         float normalizedValue = minigameController.GetCurrentGaugeValue() / 100f;
-        float targetX = (normalizedValue * gaugeWidth) - (gaugeWidth / 2f);
+        float targetX = (normalizedValue * gaugeWidth) - (gaugeWidth / 2f) + GaugeOffsetX;
 
         cursorRect.anchoredPosition = new Vector2(targetX, cursorRect.anchoredPosition.y);
     }
@@ -75,10 +82,11 @@ public class PTSDMinigameUI : MonoBehaviour
         float maxZone = minigameController.targetZoneMax;
 
         float zoneWidthPercent = (maxZone - minZone) / 100f;
-        targetZoneRect.sizeDelta = new Vector2(gaugeWidth * zoneWidthPercent, targetZoneRect.sizeDelta.y);
+        float sx = Mathf.Abs(targetZoneRect.localScale.x) > 0.0001f ? Mathf.Abs(targetZoneRect.localScale.x) : 1f;
+        targetZoneRect.sizeDelta = new Vector2(gaugeWidth * zoneWidthPercent / sx, targetZoneRect.sizeDelta.y);
 
         float centerPercent = (minZone + ((maxZone - minZone) / 2f)) / 100f;
-        float targetX = (centerPercent * gaugeWidth) - (gaugeWidth / 2f);
+        float targetX = (centerPercent * gaugeWidth) - (gaugeWidth / 2f) + GaugeOffsetX;
 
         targetZoneRect.anchoredPosition = new Vector2(targetX, targetZoneRect.anchoredPosition.y);
     }

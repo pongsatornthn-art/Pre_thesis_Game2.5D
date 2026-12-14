@@ -50,6 +50,22 @@ public class PlayerCombat : MonoBehaviour
     public float attackMovementPause = 0.4f;
     public float heavyChargeSpeedMultiplier = 0.7f;
 
+    [Header("เสียงฟัน (2026-11-30) — ใส่หลายไฟล์ได้ สุ่มเล่นทีละอัน")]
+    [Tooltip("ตีวืด = เหวี่ยงแล้วไม่โดนอะไรเลย (เช่น Miss_Atk_1)")]
+    public AudioClip[] missSounds;
+    [Tooltip("ตีโดน (เสียงฝั่งผู้เล่น ดังซ้อนกับเสียงโดนตีของมอน) — เว้นว่างได้ ถ้ามอนมี Hit Sound อยู่แล้ว")]
+    public AudioClip[] hitSounds;
+    [Tooltip("ตีหนัก (ชาร์จ) โดน — เช่น Hit_2 · เว้นว่าง = ใช้ Hit Sounds แทน")]
+    public AudioClip[] heavyHitSounds;
+    [Tooltip("เสียงเหวี่ยงลม ดังทุกครั้งที่ฟัน ไม่ว่าโดนหรือไม่ — เว้นว่างได้")]
+    public AudioClip[] swingSounds;
+    [Range(0f, 1f)] public float missVolume = 0.9f;
+    [Range(0f, 1f)] public float hitVolume = 1f;
+    [Range(0f, 1f)] public float swingVolume = 0.7f;
+    [Tooltip("ลากกลุ่ม SFX ของ MainMixer มาใส่ ให้ปรับเสียงจากเมนูได้ (เว้นว่างก็ดัง)")]
+    public UnityEngine.Audio.AudioMixerGroup swingOutput;
+    private AudioSource swingSource;
+
     [Header("Melee Swing Timing (จังหวะฟัน — คุมด้วยโค้ด ไม่ใช้ Animation Event แล้ว)")]
     [Tooltip("หน่วงก่อนเปิด hitbox (วินาที) — เหมือนจังหวะง้างดาบ")]
     public float meleeWindupTime = 0.08f;
@@ -313,10 +329,39 @@ public class PlayerCombat : MonoBehaviour
         if (meleeWindupTime > 0f) yield return new WaitForSeconds(meleeWindupTime);
 
         meleeReceiver.OnAttackActive();
+        PlaySwingSound(swingSounds, swingVolume);
 
         yield return new WaitForSeconds(meleeActiveTime);
 
+        // [2026-11-30] จบจังหวะฟัน: ไม่โดนอะไรเลย = เสียงตีวืด · โดน = เสียงตีโดน
+        MeleeHitbox hb = meleeReceiver.weaponHitbox;
+        if (hb != null)
+        {
+            if (hb.HitCount == 0) PlaySwingSound(missSounds, missVolume);
+            else if (isCurrentAttackHeavy && heavyHitSounds != null && heavyHitSounds.Length > 0) PlaySwingSound(heavyHitSounds, hitVolume);
+            else PlaySwingSound(hitSounds, hitVolume);
+        }
+
         meleeReceiver.OnAttackDeactive();
+    }
+
+    private void PlaySwingSound(AudioClip[] clips, float volume)
+    {
+        if (clips == null || clips.Length == 0) return;
+        AudioClip clip = clips[Random.Range(0, clips.Length)];
+        if (clip == null) return;
+        float v = isCurrentAttackHeavy ? Mathf.Min(1f, volume * 1.15f) : volume;   // ตีหนักดังขึ้นนิด
+
+        // [2026-11-30 แก้] เล่นแบบ 2D จากตัวผู้เล่นเอง — แบบ 3D เดิมเบามากเพราะหูฟัง (AudioListener) อยู่ที่กล้องสูงจากพื้น ~27 ม.
+        if (swingSource == null)
+        {
+            swingSource = gameObject.AddComponent<AudioSource>();
+            swingSource.playOnAwake = false;
+            swingSource.spatialBlend = 0f;
+            swingSource.outputAudioMixerGroup = swingOutput;
+        }
+        swingSource.pitch = Random.Range(0.92f, 1.08f);
+        swingSource.PlayOneShot(clip, v);
     }
 
     public int GetCurrentWeaponDamage()
