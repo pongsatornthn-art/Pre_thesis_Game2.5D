@@ -26,8 +26,12 @@ public static class AreaSetupTool
     private const string SpawnInBasement = "Basement_FromHouse";
     private const string SpawnInHouse = "House_FromBasement";
 
-    // ───────── ผังร่าง (พิกเซลจากรูปผังที่ฝ่ายดีไซน์ส่ง · x ขวา y ลง) ─────────
-    private const float S = 4f / 45f;          // ทางเดินกว้าง 45px = 4 ม.
+    // ───────── ผังจริง v2 จากฝ่ายดีไซน์ (2026-12-15 · พิกเซลจากรูปผัง 1221x807 · x ขวา y ลง) ─────────
+    // ทางเดินหลักกว้าง 58px = 4 ม. (ห้องขัง 51px ≈ 3.5 ม.) · ทั้งชั้นราว 77 x 50 ม.
+    // ห้อง A–D ยังไม่ได้กำหนดจากฝ่ายเนื้อเรื่อง — ธีมของประกอบใส่ไว้ก่อน (นาอนุญาต) เปลี่ยนได้ใน BuildProps
+    // ช่องที่ไม่อยู่ในตาราง (รวมกากบาทแดง 2 จุดในรูป) = ถมดำทึบอัตโนมัติ
+    // id ต่างกัน = มีกำแพงคั่น (ทางเดินแบ่งเป็นหลายชุด เพื่อให้มีประตูกลางทางเดินตามรูป)
+    private const float S = 4f / 58f;
     private const float GridPx = 0.25f / S;    // ตาราง 0.25 ม.
     private const float WallHeight = 3.6f;
     private const float WallThick = 0.3f;
@@ -35,43 +39,63 @@ public static class AreaSetupTool
 
     private static readonly (string id, float x0, float y0, float x1, float y1)[] Rects =
     {
-        ("Room_A", 50, 37, 212, 210),
-        ("Room_B", 212, 74, 352, 210),
-        ("Room_C", 50, 255, 213, 387),
-        ("Room_D", 213, 255, 352, 387),
-        ("Hallway", 212, 37, 387, 74),      // ทางเดินรอบตึกซ้าย (บน)
-        ("Hallway", 352, 37, 387, 418),     // (ขวา)
-        ("Hallway", 50, 387, 387, 418),     // (ล่าง)
-        ("Hallway", 50, 210, 630, 255),     // ทางเดินหลัก
-        ("Hallway", 195, 418, 230, 515),    // ทางเดินลงห้อง E
-        ("Hallway", 630, 210, 745, 278),    // ทางเข้า
-        ("Hallway", 712, 105, 745, 278),    // ทางลงบันได
-        ("Generator", 87, 515, 333, 598),   // ห้อง E
-        ("Observation", 425, 80, 597, 210),
-        ("Interrogation", 458, 113, 563, 210),
-        ("Jail", 387, 255, 440, 322),
-        ("Jail", 387, 300, 598, 322),
-        ("Jail", 598, 255, 630, 367),
-        ("Cell_1", 440, 255, 479, 300), ("Cell_2", 479, 255, 518, 300), ("Cell_3", 518, 255, 558, 300), ("Cell_4", 558, 255, 598, 300),
-        ("Cell_5", 440, 322, 479, 367), ("Cell_6", 479, 322, 518, 367), ("Cell_7", 518, 322, 558, 367), ("Cell_8", 558, 322, 598, 367),
+        ("Room_A", 302, 84, 457, 212),          // บนซ้าย — ห้องช่าง (ชั่วคราว)
+        ("Room_B", 486, 117, 630, 212),         // บนกลาง — ห้องเอกสาร (ชั่วคราว)
+        ("Room_C", 92, 354, 280, 460),          // กลางซ้าย — ห้องเก็บของ (ชั่วคราว)
+        ("Room_D", 361, 356, 541, 484),         // กลาง — โรงอาหาร (ชั่วคราว)
+        ("Room_Nook", 1016, 311, 1123, 342),    // ห้องเล็กใต้ทางเข้า
+
+        ("Hallway", 247, 253, 701, 311),        // ทางเดินหลัก (ฝั่งตะวันตก)
+        ("Hallway", 356, 212, 400, 253),        // ช่องไปห้อง A
+        ("Hallway", 535, 212, 582, 253),        // ช่องไปห้อง B
+        ("Hallway", 427, 311, 473, 356),        // ช่องไปห้อง D
+
+        ("Hallway_W", 102, 39, 145, 265),       // ทางเดินซ้ายแนวตั้ง (ปลายบน = ทางตัน)
+        ("Hallway_W", 145, 125, 302, 153),      // ทางแคบไปข้างห้อง A
+        ("Hallway_W", 53, 265, 247, 301),       // ทางเดินซ้าย
+        ("Hallway_W", 158, 301, 202, 354),      // ช่องไปห้อง C
+
+        ("Hallway_S", 655, 311, 701, 525),      // ขาลงขวา
+        ("Hallway_S", 115, 484, 701, 525),      // ทางเดินล่าง
+        ("Hallway_S", 393, 525, 441, 649),      // ทางลงห้องปั่นไฟ
+        ("Hallway_Stub", 193, 525, 235, 622),   // ทางตันใต้ทางเดินล่าง
+        ("Generator", 310, 649, 573, 759),      // ห้องเครื่องปั่นไฟ
+
+        ("Hallway_E", 701, 253, 1123, 311),     // ทางเดินหลัก (ฝั่งตะวันออก)
+        ("Hallway_E", 748, 84, 975, 125),       // ทางวนรอบห้องสอบสวน (บน)
+        ("Hallway_E", 748, 125, 793, 253),      // (ซ้าย)
+        ("Hallway_E", 930, 125, 975, 253),      // (ขวา)
+        ("Hallway_E", 975, 311, 1016, 575),     // ทางเดินข้างห้องขัง (ปลายล่าง = ทางตัน)
+        ("Hallway_E", 1123, 114, 1169, 342),    // ทางลงบันได
+        ("Observation", 793, 125, 930, 253),
+        ("Interrogation", 793, 125, 892, 217),
+
+        ("Jail", 770, 427, 975, 459),           // ทางเดินคุก
+        ("Cell_1", 770, 366, 821, 427), ("Cell_2", 821, 366, 872, 427), ("Cell_3", 872, 366, 924, 427), ("Cell_4", 924, 366, 975, 427),
+        ("Cell_5", 770, 459, 821, 519), ("Cell_6", 821, 459, 872, 519), ("Cell_7", 872, 459, 924, 519), ("Cell_8", 924, 459, 975, 519),
     };
 
-    // ประตู: จุดกลาง (px) · horizontal = อยู่บนกำแพงแนวนอน · กว้าง (ม.)
+    // ประตู: จุดกลาง (px) · horizontal = อยู่บนกำแพงแนวนอน · กว้าง (ม.) · ≤1.8 ม. = มีกรอบเหล็ก
     private static readonly (float x, float y, bool horizontal, float width)[] Doors =
     {
-        (130, 210, true, 1.6f), (282, 210, true, 1.6f),     // A, B ↔ ทางเดินหลัก
-        (130, 255, true, 1.6f), (282, 255, true, 1.6f),     // C, D
-        (212, 55, false, 1.6f),                              // A ↔ ทางเดินรอบ (เลข 5)
-        (212, 515, true, 3.2f),                              // ทางเดิน ↔ ห้อง E
-        (510, 210, true, 1.6f),                              // ห้องสอบสวน
-        (441, 210, true, 3.0f), (580, 210, true, 3.0f),     // ห้องสังเกตการณ์ (ขาซ้าย/ขวา)
-        (413, 255, true, 4.8f), (614, 255, true, 2.9f),     // คุก
-        (459, 300, true, 1.4f), (498, 300, true, 1.4f), (538, 300, true, 1.4f), (578, 300, true, 1.4f),
-        (459, 322, true, 1.4f), (498, 322, true, 1.4f), (538, 322, true, 1.4f), (578, 322, true, 1.4f),
+        (378, 212, true, 1.6f), (302, 139, false, 1.6f),     // ห้อง A ↔ ทางเดินหลัก / ทางแคบซ้าย
+        (560, 212, true, 1.6f),                               // ห้อง B
+        (179, 354, true, 1.6f),                               // ห้อง C
+        (450, 356, true, 1.6f), (452, 484, true, 1.6f),       // ห้อง D ↔ ทางเดินหลัก / ทางเดินล่าง
+        (247, 282, false, 1.9f),                              // ทางเดินซ้าย ↔ ทางเดินหลัก
+        (701, 281, false, 2.0f),                              // ประตูกลางทางเดินหลัก
+        (678, 311, true, 2.0f),                               // ทางเดินหลัก ↔ ขาลงขวา
+        (214, 525, true, 1.6f),                               // ทางตันใต้ทางเดินล่าง
+        (417, 649, true, 1.9f),                               // ห้องปั่นไฟ
+        (861, 253, true, 1.6f), (892, 140, false, 1.6f),     // ห้องสังเกตการณ์ ↔ ทางเดิน / ห้องสอบสวน
+        (975, 443, false, 2.2f),                              // ทางเดินคุก ↔ ทางเดินข้าง
+        (1055, 311, true, 5.4f), (1123, 326, false, 1.6f),   // ห้องเล็ก ↔ ทางเดิน / ทางลงบันได
+        (795, 427, true, 1.4f), (846, 427, true, 1.4f), (898, 427, true, 1.4f), (949, 427, true, 1.4f),
+        (795, 459, true, 1.4f), (846, 459, true, 1.4f), (898, 459, true, 1.4f), (949, 459, true, 1.4f),
     };
 
-    private static readonly Vector2 SpawnBasementPx = new Vector2(728, 190);
-    private static readonly Rect StairsPx = new Rect(712, 105, 33, 40);
+    private static readonly Vector2 SpawnBasementPx = new Vector2(1146, 200);
+    private static readonly Rect StairsPx = new Rect(1123, 114, 46, 52);
 
     // ═════════════════ 1. [CORE_SERVICES] ═════════════════
 
@@ -240,6 +264,7 @@ public static class AreaSetupTool
 
         // ── พื้น: รวมช่องติดกันเป็นสี่เหลี่ยมใหญ่ · ลายตามห้อง (ต่อเนื่องข้ามชิ้น เพราะ UV คิดจากตำแหน่งจริง) ──
         var done = new bool[nx, ny];
+        var roomPieces = new Dictionary<string, List<Rect>>();   // ชิ้นพื้นของแต่ละห้อง (px) → ใช้ทำหมอกดำปิดห้อง
         for (int j = 0; j < ny; j++)
         for (int i = 0; i < nx; i++)
         {
@@ -259,6 +284,8 @@ public static class AreaSetupTool
             for (int a = i; a <= i1; a++) for (int c = j; c <= j1; c++) done[a, c] = true;
 
             float px0 = i * GridPx, px1 = (i1 + 1) * GridPx, py0 = j * GridPx, py1 = (j1 + 1) * GridPx;
+            if (!roomPieces.ContainsKey(names[id - 1])) roomPieces[names[id - 1]] = new List<Rect>();
+            roomPieces[names[id - 1]].Add(Rect.MinMaxRect(px0, py0, px1, py1));
             Style st = StyleOf(names[id - 1]);
             Transform parent = Child(floors, names[id - 1]);
             TexturedBox(parent, $"Floor_{names[id - 1]}",
@@ -290,9 +317,15 @@ public static class AreaSetupTool
             for (int a = i; a <= i1; a++) for (int c = j; c <= j1; c++) vdone[a, c] = true;
 
             float px0 = i * GridPx, px1 = (i1 + 1) * GridPx, py0 = j * GridPx, py1 = (j1 + 1) * GridPx;
+            // [2026-12-15] แยกแบบกำแพง: แท่นล่างเตี้ยเท่าฐานกำแพง (ผิวบนเทา = รอยตัด) ไม่ถูกซ่อน + ชิ้นบนที่ถูกซ่อน
+            // เดิมซ่อนทั้งก้อน → เหลือช่องดำระหว่างฐานกำแพง 2 ฝั่ง ดูเหมือนกำแพงกลวง/ห้องลับ (นาเจอหน้าคุก)
             float h = WallHeight - 0.01f;
-            GameObject vb = Box(voids, "Void", PxToLocal((px0 + px1) * 0.5f, (py0 + py1) * 0.5f, h * 0.5f),
-                new Vector3((px1 - px0) * S, h, (py1 - py0) * S), voidMat, false);
+            Vector3 vc = PxToLocal((px0 + px1) * 0.5f, (py0 + py1) * 0.5f, 0f);
+            Vector3 vs = new Vector3((px1 - px0) * S, 0f, (py1 - py0) * S);
+            GameObject cut = Box(voids, "Void_Cut", vc + Vector3.up * (BaseH * 0.5f), new Vector3(vs.x, BaseH, vs.z), CutMat(), false);
+            cut.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            GameObject vb = Box(voids, "Void", vc + Vector3.up * ((BaseH + h) * 0.5f),
+                new Vector3(vs.x, h - BaseH, vs.z), voidMat, false);
             vb.layer = 6;
             vb.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             voidBlocks.Add((vb, px0, py0, px1, py1));
@@ -312,6 +345,8 @@ public static class AreaSetupTool
         float half = WallThick * 0.5f;
         // กำแพงแนวนอน: (ชิ้น, ห้องฝั่งเหนือ a, เส้น py, ช่วง px) — ใช้หาว่ากำแพงไหน "อยู่ฝั่งกล้อง" ของห้องไหน
         var southWalls = new List<(GameObject go, int a, float linePy, float px0, float px1)>();
+        // แนวกำแพงทุกท่อน (ไม่ยื่นปลาย · พิกัดใต้ [GREYBOX] แกน xz) → ใช้หาจุดวางเสา
+        var segs = new List<(Vector2 p0, Vector2 p1)>();
 
         // แนวนอน (ระหว่างแถว j-1 [ฝั่ง +z] กับ j [ฝั่ง -z]) → เส้นที่ y = j*GridPx
         for (int j = 0; j <= ny; j++)
@@ -329,6 +364,7 @@ public static class AreaSetupTool
                     bool extR = !wall;
                     float x0 = start * GridPx * S - (extL ? half : 0f), x1 = i * GridPx * S + (extR ? half : 0f);
                     float z = -j * GridPx * S;
+                    segs.Add((new Vector2(start * GridPx * S, z), new Vector2(i * GridPx * S, z)));
                     GameObject wp = WallPiece(walls, new Vector3((x0 + x1) * 0.5f, WallHeight * 0.5f, z), new Vector3(x1 - x0, WallHeight, WallThick),
                         names, sa, sb, true, cap);
                     southWalls.Add((wp, sa, j * GridPx, start * GridPx, i * GridPx));
@@ -354,6 +390,7 @@ public static class AreaSetupTool
                     // py เพิ่ม = z ลด
                     float zTop = -start * GridPx * S + (extTop ? half : 0f), zBot = -j * GridPx * S - (extBot ? half : 0f);
                     float x = i * GridPx * S;
+                    segs.Add((new Vector2(x, -start * GridPx * S), new Vector2(x, -j * GridPx * S)));
                     WallPiece(walls, new Vector3(x, WallHeight * 0.5f, (zTop + zBot) * 0.5f), new Vector3(WallThick, WallHeight, zTop - zBot),
                         names, sa, sb, false, cap);
                     start = -1;
@@ -396,7 +433,10 @@ public static class AreaSetupTool
                 continue;
             }
 
-            bool framed = gap <= 1.8f;
+            // [2026-12-15 นา] ห้องทุกห้องมีบานประตูปิดไว้ (ไม่ล็อก) · ช่องทางเดินต่อทางเดิน = ไม่มีบาน
+            string room = DoorRoomSide(names, a, b, out bool roomIsA);
+            bool panel = room != null && gap <= 2.05f;
+            bool framed = gap <= 1.8f || panel;
             float lintelBottom = framed ? DoorH + 0.14f : DoorH;
             Vector3 lsize = d.horizontal ? new Vector3(gap, WallHeight - lintelBottom, WallThick) : new Vector3(WallThick, WallHeight - lintelBottom, gap);
             Vector3 lc = At((WallHeight + lintelBottom) * 0.5f);
@@ -408,6 +448,12 @@ public static class AreaSetupTool
                 string model = gap < 1.5f ? "Kit_DoorFrame_1m4" : "Kit_DoorFrame_1m6";
                 float w = gap < 1.5f ? 1.4f : 1.6f;
                 Kit(kit, model, At(0f), yaw, new Vector3(gap / w, 1f, 1f), false).name = "DoorFrame";
+                if (panel)
+                {
+                    float clear = gap - 2f * 0.08f * (gap / w) - 0.02f;          // ช่องในกรอบเหล็ก (เสากรอบ 8 ซม. ยืดตามสเกล)
+                    Vector3 inward = d.horizontal ? new Vector3(0f, 0f, roomIsA ? 1f : -1f) : new Vector3(roomIsA ? -1f : 1f, 0f, 0f);
+                    BuildDoorPanel(Child(root, "Doors"), room, At(0f), inward, clear, room == "Interrogation" || room == "Generator");
+                }
             }
         }
 
@@ -451,6 +497,12 @@ public static class AreaSetupTool
             tc.size = new Vector3((r.x1 - r.x0) * S, 3f, (r.y1 - r.y0) * S);
             t.AddComponent<RoomWallFade>().wallsToHide = list;
         }
+
+        // ── เสา (แบบชั้น 1): มุม/จุดชนกำแพง · ขอบประตู · แทรกบนกำแพงยาว ──
+        BuildPillars(Child(root, "Pillars"), segs);
+
+        // ── หมอกดำปิดห้อง แบบชั้น 1 ──
+        BuildRoomCovers(Child(root, "RoomCover"), roomPieces);
 
         // ── ไฟ: โคมห้อยวงแสงส้ม (Spot ส่องลง) ทุก ~7 ม. · คุมด้วย WorldLighting ของใต้ดินเอง (โลก PTSD ใช้ได้เหมือนบ้าน) ──
         BuildLamps(lights, names, Cell);
@@ -503,110 +555,256 @@ public static class AreaSetupTool
         float EastOf(float wallPx, float depth) => Line(wallPx) - M(HalfWall + depth * PropScale * 0.5f + 0.1f);
         const float Crate = 0.8f * 1.25f;
 
-        // ── ห้อง A: ห้องช่าง/ของทั่วไป ──
-        Prop(p, "Prop_Workbench", 92, NorthOf(37, 0.8f), 180f);
-        Furn(p, "Furn_Shelf_Steel", 132, NorthOf(37, 0.45f), 180f);
-        Furn(p, "Furn_Shelf_Steel", 150, NorthOf(37, 0.45f), 180f);
-        float ax = WestOf(50, 0.8f);
-        Prop(p, "Prop_Crate", ax, 100, 0f);
-        Prop(p, "Prop_Crate", ax, 100 + M(Crate + 0.05f), 8f);
-        Prop(p, "Prop_Crate_Small", ax, 100, -12f, true, Crate);
-        Prop(p, "Prop_Barrel", WestOf(50, 0.6f), 150, 0f);
-        Prop(p, "Prop_Barrel", WestOf(50, 0.6f) + M(0.8f), 156, 40f);
-        Furn(p, "Furn_Table_Normal", 160, 125, 0f);
-        Furn(p, "Furn_Chair", 160, 125 - M(0.9f), 180f);
-        Prop(p, "Prop_Chair_Metal", 182, 140, 110f);
-        Prop(p, "Prop_Bucket", 195, 196, 0f);
+        // (ผัง v2 2026-12-15 · ธีมห้อง A–D ชั่วคราว รอฝ่ายเนื้อเรื่อง)
+        // ── ห้อง A (บนซ้าย): ห้องช่าง · ประตูใต้ x378 · ประตูซ้าย y139 ──
+        Prop(p, "Prop_Workbench", 340, NorthOf(84, 0.8f), 180f);
+        Furn(p, "Furn_Shelf_Steel", 395, NorthOf(84, 0.45f), 180f);
+        Furn(p, "Furn_Shelf_Steel", 395 + M(1.55f), NorthOf(84, 0.45f), 180f);
+        float ax = EastOf(457, 0.8f);
+        Prop(p, "Prop_Crate", ax, 150, 0f);
+        Prop(p, "Prop_Crate", ax, 150 + M(Crate + 0.05f), 8f);
+        Prop(p, "Prop_Crate_Small", ax, 150, -12f, true, Crate);
+        Prop(p, "Prop_Barrel", WestOf(302, 0.6f), 185, 0f);
+        Furn(p, "Furn_Table_Normal", 380, 150, 0f);
+        Furn(p, "Furn_Chair", 380, 150 - M(0.9f), 180f);
+        Prop(p, "Prop_Chair_Metal", 345, 165, 110f);
 
-        // ── ห้อง B: โรงอาหาร ──
-        Furn(p, "Furn_Counter_Kitchen", 236, NorthOf(74, 0.64f), 180f);
-        Furn(p, "Furn_Counter_Kitchen", 236 + M(1.22f * PropScale), NorthOf(74, 0.64f), 180f);
-        Furn(p, "Furn_Fridge_Old", 236 + M(1.22f * PropScale * 1.5f + 0.6f), NorthOf(74, 0.75f), 180f);
-        Furn(p, "Furn_Table_Long", 295, 140, 0f);
+        // ── ห้อง B (บนกลาง): ห้องเอกสาร · ประตูใต้ x560 ──
+        Furn(p, "Furn_Cabinet_Drawers", 505, NorthOf(117, 0.5f), 180f);
+        Furn(p, "Furn_Cabinet_Drawers", 505 + M(1.55f), NorthOf(117, 0.5f), 180f);
+        Furn(p, "Furn_Shelf_Steel", 600, NorthOf(117, 0.45f), 180f);
+        Furn(p, "Furn_Desk_Office", 540, 165, 180f);
+        Furn(p, "Furn_Chair_Work", 540, 165 - M(1.1f), 180f);
+        Furn(p, "Furn_Shelf_Steel", WestOf(486, 0.45f), 170, 90f);
+        Prop(p, "Prop_Crate_Small", EastOf(630, 0.55f), 190, -10f);
+
+        // ── ห้อง C (กลางซ้าย): ห้องเก็บของ · ประตูบน x179 ──
+        Furn(p, "Furn_Shelf_Steel", 112, NorthOf(354, 0.45f), 180f);
+        Furn(p, "Furn_Cabinet_Storage", 235, NorthOf(354, 0.54f), 180f);
+        Furn(p, "Furn_Shelf_Steel", 235 + M(1.65f), NorthOf(354, 0.45f), 180f);
+        float cx = WestOf(92, 0.8f);
+        Prop(p, "Prop_Crate", cx, 405, 0f);
+        Prop(p, "Prop_Crate", cx + M(Crate + 0.05f), 405, -6f);
+        Prop(p, "Prop_Crate", cx, 405 + M(Crate + 0.05f), 4f);
+        Prop(p, "Prop_Crate_Small", cx, 405, 20f, true, Crate);
+        Prop(p, "Prop_Barrel", 240, 430, 0f);
+        Prop(p, "Prop_Barrel", 240 + M(0.8f), 430, 50f);
+        Prop(p, "Prop_Barrel", 240 + M(0.4f), 430 + M(0.7f), 20f);
+
+        // ── ห้อง D (กลาง): โรงอาหาร · ประตูบน x450 · ประตูล่าง x452 ──
+        Furn(p, "Furn_Counter_Kitchen", 385, NorthOf(356, 0.64f), 180f);
+        Furn(p, "Furn_Fridge_Old", 385 + M(1.22f * PropScale + 0.4f), NorthOf(356, 0.75f), 180f);
+        Furn(p, "Furn_Table_Long", 470, 420, 0f);
         foreach (float dx in new[] { -0.9f, 0.9f })
         {
-            Furn(p, "Furn_Chair_Dining", 295 + M(dx), 140 - M(1.05f), 180f);
-            Furn(p, "Furn_Chair_Dining", 295 + M(dx), 140 + M(1.05f), 0f);
+            Furn(p, "Furn_Chair_Dining", 470 + M(dx), 420 - M(1.05f), 180f);
+            Furn(p, "Furn_Chair_Dining", 470 + M(dx), 420 + M(1.05f), 0f);
         }
-        Furn(p, "Furn_Table_Normal", 245, 168, 0f);
-        Furn(p, "Furn_Chair_Dining", 245, 168 - M(0.95f), 180f);
-        Furn(p, "Furn_Chair_Dining", 245 + M(0.3f), 168 + M(1.0f), 20f);
-        Prop(p, "Prop_Crate_Small", EastOf(352, 0.55f), 190, 15f);
+        Furn(p, "Furn_Table_Normal", 395, 440, 0f);
+        Furn(p, "Furn_Chair_Dining", 395, 440 - M(0.95f), 180f);
+        Furn(p, "Furn_Chair_Dining", 395 + M(0.3f), 440 + M(1.0f), 20f);
+        Prop(p, "Prop_Crate_Small", EastOf(541, 0.55f), 380, 15f);
 
-        // ── ห้อง C: ห้องเก็บของ ──
-        Furn(p, "Furn_Shelf_Steel", 70, NorthOf(255, 0.45f), 180f);
-        Furn(p, "Furn_Shelf_Steel", 70 + M(1.55f), NorthOf(255, 0.45f), 180f);
-        Furn(p, "Furn_Cabinet_Storage", 168, NorthOf(255, 0.54f), 180f);
-        Furn(p, "Furn_Shelf_Steel", 168 + M(1.65f), NorthOf(255, 0.45f), 180f);
-        float cx = WestOf(50, 0.8f);
-        Prop(p, "Prop_Crate", cx, 320, 0f);
-        Prop(p, "Prop_Crate", cx + M(Crate + 0.05f), 320, -6f);
-        Prop(p, "Prop_Crate", cx, 320 + M(Crate + 0.05f), 4f);
-        Prop(p, "Prop_Crate_Small", cx, 320, 20f, true, Crate);
-        Prop(p, "Prop_Crate_Small", cx + M(2.4f), 340, 35f);
-        Prop(p, "Prop_Barrel", 186, 362, 0f);
-        Prop(p, "Prop_Barrel", 186 + M(0.8f), 362, 50f);
-        Prop(p, "Prop_Barrel", 186 + M(0.4f), 362 + M(0.7f), 20f);
+        // ── ห้องเล็กใต้ทางเข้า: ลัง + ถัง ชิดปลายขวา ──
+        Prop(p, "Prop_Crate", EastOf(1123, 0.8f) - M(1.6f), 327, 0f);      // หลบวงบานประตู (เปิดเข้ามา 1.3 ม.)
+        Prop(p, "Prop_Crate_Small", EastOf(1123, 0.8f) - M(1.6f), 327, 12f, true, Crate);
+        Prop(p, "Prop_Barrel", WestOf(1016, 0.6f), 327, 0f);
 
-        // ── ห้อง D: ห้องเอกสาร ──
-        Furn(p, "Furn_Cabinet_Drawers", 230, NorthOf(255, 0.5f), 180f);
-        Furn(p, "Furn_Cabinet_Drawers", 230 + M(1.55f), NorthOf(255, 0.5f), 180f);
-        Furn(p, "Furn_Desk_Office", 258, 305, 180f);
-        Furn(p, "Furn_Chair_Work", 258, 305 - M(1.1f), 180f);
-        Furn(p, "Furn_Shelf_Steel", EastOf(352, 0.45f), 300, 270f);
-        Furn(p, "Furn_Shelf_Steel", EastOf(352, 0.45f), 300 + M(1.55f), 270f);
-        Prop(p, "Prop_Crate_Small", 330, 370, -10f);
-
-        // ── ห้องสังเกตการณ์ (ตัว U รอบห้องสอบสวน): บอร์ดหลักฐานกลางผนังเหนือ ──
-        Prop(p, "Prop_EvidenceBoard", 510, Line(80) + M(HalfWall + 0.08f), 180f, false);
-        Furn(p, "Furn_Cabinet_Drawers", 445, NorthOf(80, 0.5f), 180f);
-        Furn(p, "Furn_Shelf_Steel", 578, NorthOf(80, 0.45f), 180f);
-        Furn(p, "Furn_Chair_Work", 488, 100, 200f);
-        Furn(p, "Furn_Cabinet_Drawers", WestOf(425, 0.5f), 160, 90f);
+        // ── ห้องสังเกตการณ์ (ตัว L รอบห้องสอบสวน): บอร์ดหลักฐานผนังขวา ──
+        Prop(p, "Prop_EvidenceBoard", Line(930) - M(HalfWall + 0.08f), 160, 270f, false);   // หลบเสากลางผนัง
+        Furn(p, "Furn_Cabinet_Drawers", 812, NorthOf(217, 0.5f), 180f);   // ช่วงล่าง (เดิมบังประตูห้องสอบสวนมุมขวาบน)
+        Furn(p, "Furn_Chair_Work", 905, 215, 80f);
 
         // ── ห้องสอบสวน: โต๊ะเหล็กกลางแสง + เก้าอี้แดง 2 ตัว ──
-        Prop(p, "Prop_Table_Metal", 510, 158, 0f);
-        Prop(p, "Prop_Chair_Metal", 510, 158 - M(0.95f), 180f);
-        Prop(p, "Prop_Chair_Metal", 512, 158 + M(1.0f), -15f);
-        Prop(p, "Prop_Bucket", 470, 125, 0f);
+        Prop(p, "Prop_Table_Metal", 842, 170, 0f);
+        Prop(p, "Prop_Chair_Metal", 842, 170 - M(0.95f), 180f);
+        Prop(p, "Prop_Chair_Metal", 844, 170 + M(1.0f), -15f);
+        Prop(p, "Prop_Bucket", 808, 140, 0f);
 
         // ── ห้องขัง: ฟูกชิดผนังหลัง + ถัง (ห้อง 3 ว่าง · ห้อง 7 มีลัง) ──
-        (float x0, float x1)[] cols = { (440, 479), (479, 518), (518, 558), (558, 598) };
+        (float x0, float x1)[] cols = { (770, 821), (821, 872), (872, 924), (924, 975) };
         for (int i = 0; i < 4; i++)
         {
             var c = cols[i];
             float mx = Line(c.x0) + M(HalfWall + 0.95f * PropScale + 0.12f);
             float bx = Line(c.x1) - M(HalfWall + 0.35f);
             if (i != 2)
-            {   // ห้อง 1–4: ผนังหลัง = เหนือ (y 255)
-                Prop(p, "Prop_Mattress", mx, NorthOf(255, 0.8f), i == 1 ? 6f : 0f);
-                Prop(p, "Prop_Bucket", bx, Line(255) + M(HalfWall + 0.35f), 0f);
+            {   // ห้อง 1–4: ผนังหลัง = เหนือ (y 366)
+                Prop(p, "Prop_Mattress", mx, NorthOf(366, 0.8f), i == 1 ? 6f : 0f);
+                Prop(p, "Prop_Bucket", bx, Line(366) + M(HalfWall + 0.35f), 0f);
             }
-            // ห้อง 5–8: ผนังหลัง = ใต้ (y 367)
-            if (i == 2) { Prop(p, "Prop_Crate_Small", bx - M(0.3f), Line(367) - M(HalfWall + 0.7f), 25f); continue; }
-            Prop(p, "Prop_Mattress", mx, SouthOf(367, 0.8f), 0f);
-            if (i != 0) Prop(p, "Prop_Bucket", bx, Line(367) - M(HalfWall + 0.35f), 0f);
+            // ห้อง 5–8: ผนังหลัง = ใต้ (y 519)
+            if (i == 2) { Prop(p, "Prop_Crate_Small", bx - M(0.3f), Line(519) - M(HalfWall + 0.7f), 25f); continue; }
+            Prop(p, "Prop_Mattress", mx, SouthOf(519, 0.8f), 0f);
+            if (i != 0) Prop(p, "Prop_Bucket", bx, Line(519) - M(HalfWall + 0.35f), 0f);
         }
 
-        // ── ห้อง E: เครื่องปั่นไฟ (ชิ้นเด่น) ──
-        Prop(p, "Prop_Generator", 282, Line(515) + M(HalfWall + 1.2f), 180f);
-        Prop(p, "Prop_ElectricPanel", 150, Line(515) + M(HalfWall + 0.27f), 180f, false);
-        PipesNorth(p, 234, 330, 515);
-        Prop(p, "Prop_Barrel", WestOf(87, 0.8f), 575, 0f);
-        Prop(p, "Prop_Barrel", WestOf(87, 0.8f) + M(0.75f), 580, 70f);
-        Prop(p, "Prop_Barrel", WestOf(87, 0.8f), 575 - M(0.75f), 30f);
-        Prop(p, "Prop_Barrel", EastOf(333, 0.6f), 540, 10f);
-        Prop(p, "Prop_Crate", EastOf(333, 0.8f), 540 + M(1.1f), 0f);
-        Prop(p, "Prop_Bucket", 250, 582, 0f);
+        // ── ห้องปั่นไฟ (ชิ้นเด่น) · ประตูบน x417 ──
+        Prop(p, "Prop_Generator", 505, Line(649) + M(HalfWall + 1.2f), 180f);
+        Prop(p, "Prop_ElectricPanel", 340, Line(649) + M(HalfWall + 0.27f), 180f, false);
+        PipesNorth(p, 440, 570, 649);
+        Prop(p, "Prop_Barrel", WestOf(310, 0.8f), 725, 0f);
+        Prop(p, "Prop_Barrel", WestOf(310, 0.8f) + M(0.75f), 732, 70f);
+        Prop(p, "Prop_Barrel", WestOf(310, 0.8f), 725 - M(0.75f), 30f);
+        Prop(p, "Prop_Barrel", EastOf(573, 0.6f), 720, 10f);              // หลบเสากลางผนัง (~y704)
+        Prop(p, "Prop_Crate", EastOf(573, 0.8f), 720 + M(1.1f), 0f);
+        Prop(p, "Prop_Bucket", 440, 735, 0f);
 
-        // ── ทางเดิน: ท่อตามผนังเหนือ + ของวางประปราย ──
-        PipesNorth(p, 140, 350, 210);
-        PipesNorth(p, 390, 628, 210);
-        Prop(p, "Prop_Barrel", WestOf(50, 0.6f), 232, 0f);
-        Prop(p, "Prop_Crate", 655, NorthOf(210, 0.8f), 0f);
-        Prop(p, "Prop_Crate", 655 + M(Crate + 0.05f), NorthOf(210, 0.8f), 7f);
-        Prop(p, "Prop_Crate_Small", 655, NorthOf(210, 0.8f), -15f, true, Crate);
-        Prop(p, "Prop_Bucket", 380, 400, 0f);
+        // ── ทางเดิน: ท่อตามผนังเหนือ (เว้นช่องเปิด) + ของวางประปราย ──
+        PipesNorth(p, 250, 354, 253);
+        PipesNorth(p, 402, 533, 253);
+        PipesNorth(p, 584, 698, 253);
+        PipesNorth(p, 976, 1120, 253);
+        PipesNorth(p, 750, 973, 84);
+        Prop(p, "Prop_Barrel", WestOf(53, 0.6f), 283, 0f);
+        Prop(p, "Prop_Crate", 124, NorthOf(39, 0.8f), 0f);                     // ทางตันซ้ายบน
+        Prop(p, "Prop_Crate_Small", 124, NorthOf(39, 0.8f), -15f, true, Crate);
+        Prop(p, "Prop_Bucket", 214, 605, 0f);                                   // ทางตันใต้ทางเดินล่าง
+        Prop(p, "Prop_Barrel", 995, 560, 0f);                                   // ทางตันข้างห้องขัง
+        Prop(p, "Prop_Crate", 640, NorthOf(253, 0.8f), 0f);
+        Prop(p, "Prop_Crate", 640 + M(Crate + 0.05f), NorthOf(253, 0.8f), 7f);
+        Prop(p, "Prop_Bucket", 600, 505, 0f);
+    }
+
+    /// <summary>
+    /// [2026-12-15] หมอกดำปิดห้อง — ใช้ของชั้น 1 ตรงๆ: กล่อง Cube + Mat_BoxBlur (เบลอ+มืด ขอบนุ่ม) คุมด้วย RoomFader (ของปอ ไม่แก้โค้ด)
+    /// อยู่นอกห้อง = เห็นห้องเป็นก้อนมืดเบลอ · เดินเข้าห้อง = ค่อยๆ จางหาย · ทางเดิน/ทางเดินคุกไม่ปิด
+    /// 1 ห้อง = 1 RoomFader · Trigger = กรอบรวมของห้อง (ห้องสังเกตการณ์ตัว L กรอบจะทับห้องสอบสวนด้วย — อยู่ในห้องสอบสวนก็เห็นทั้งคู่ ตั้งใจ)
+    /// </summary>
+    private static void BuildRoomCovers(Transform parent, Dictionary<string, List<Rect>> pieces)
+    {
+        Material blur = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/Mat_BoxBlur.mat");
+        if (blur == null) { Debug.LogError("[พื้นที่] ไม่เจอ Mat_BoxBlur (หมอกดำของชั้น 1) — ข้ามหมอกปิดห้อง"); return; }
+        foreach (var kv in pieces)
+        {
+            string id = kv.Key;
+            bool room = id.StartsWith("Room_") || id.StartsWith("Cell_") || id == "Observation" || id == "Interrogation" || id == "Generator";
+            if (!room) continue;
+
+            var holder = new GameObject($"Cover_{id}") { layer = 2 };   // Ignore Raycast
+            holder.transform.SetParent(parent, false);
+            var fader = holder.AddComponent<RoomFader>();
+            fader.blurPlanes = new List<MeshRenderer>();
+
+            Rect all = kv.Value[0];
+            foreach (Rect r in kv.Value)
+            {
+                all = Rect.MinMaxRect(Mathf.Min(all.xMin, r.xMin), Mathf.Min(all.yMin, r.yMin), Mathf.Max(all.xMax, r.xMax), Mathf.Max(all.yMax, r.yMax));
+                // กล่องเบลอ: ในห้องพอดีผิวกำแพง · สูง 0.05 → 3.65 แบบชั้น 1
+                GameObject box = Box(holder.transform, "BOXBlur", PxToLocal(r.center.x, r.center.y, 1.85f),
+                    new Vector3(r.width * S - WallThick, 3.6f, r.height * S - WallThick), blur, false);
+                box.layer = 2;
+                box.isStatic = false;
+                MeshRenderer mr = box.GetComponent<MeshRenderer>();
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                fader.blurPlanes.Add(mr);
+            }
+
+            holder.transform.localPosition = PxToLocal(all.center.x, all.center.y, 1.5f);
+            foreach (Transform c in holder.transform) c.localPosition -= holder.transform.localPosition;
+            BoxCollider tc = holder.AddComponent<BoxCollider>();
+            tc.isTrigger = true;
+            tc.size = new Vector3(all.width * S - WallThick, 3f, all.height * S - WallThick);
+        }
+    }
+
+    // ═════════════════ เสา ═════════════════
+    private const float PillarW = 0.5f;          // กว้าง/ลึก (กำแพงหนา 0.3 → นูนออกข้างละ 0.1)
+    private const float PillarH = WallHeight + 0.3f;   // โผล่พ้นกำแพง 0.3 ม. แบบชั้น 1
+    private const float PillarGap = 4f;          // กำแพงยาวเกิน 6 ม. แทรกเสาทุก ~4 ม.
+    private const float JambGap = 0.15f;         // ขอบประตู: เว้นให้กรอบเหล็ก (กินเข้ากำแพงข้างละ 0.14)
+
+    /// <summary>
+    /// [2026-12-15] เสาเหมือนชั้น 1 — บอกขนาดห้องให้ผู้เล่นเห็น
+    /// ไม่อยู่ใน RoomWallFade (ไม่หายพร้อมกำแพง) · เลเยอร์ Wall + ตัวชน → CameraObstacleFader ของกล้องทำให้จางเองเฉพาะตอนเสาบังตัวผู้เล่น (เหมือนบ้าน)
+    /// จุดวาง: ปลายกำแพงทุกท่อน — ชนกำแพงอื่น (มุม/T/กากบาท) = เสาตรงจุดนั้น · ปลายลอย (ขอบประตู) = ถอยเข้าในกำแพงครึ่งเสา ไม่กินช่องประตู
+    /// </summary>
+    private static void BuildPillars(Transform parent, List<(Vector2 p0, Vector2 p1)> segs)
+    {
+        Material mat = TexMat("Basement_Pillar", "BP_Concrete");
+        var placed = new List<Vector2>();
+        const float eps = 0.05f;
+
+        bool OnSeg(Vector2 q, (Vector2 p0, Vector2 p1) sg)
+        {
+            Vector2 a = sg.p0, b = sg.p1;
+            if (Mathf.Abs(a.x - b.x) < eps) return Mathf.Abs(q.x - a.x) < eps && q.y <= Mathf.Max(a.y, b.y) + eps && q.y >= Mathf.Min(a.y, b.y) - eps;
+            return Mathf.Abs(q.y - a.y) < eps && q.x <= Mathf.Max(a.x, b.x) + eps && q.x >= Mathf.Min(a.x, b.x) - eps;
+        }
+        // minGap = ห่างจากเสาที่วางแล้วอย่างน้อยเท่านี้ (กันเสาเบิ้ล)
+        void Put(Vector2 q, bool junction, float minGap)
+        {
+            foreach (Vector2 o in placed) if ((o - q).sqrMagnitude < minGap * minGap) return;
+            // ประตูในผนังแคบ: เสามุมที่ชิดช่องประตูจะเบียดกรอบเหล็ก → ไม่วาง
+            if (junction) foreach (var d in Doors)
+            {
+                float line = Line(d.horizontal ? d.y : d.x) * S, mid = (d.horizontal ? d.x : d.y) * S;
+                float across = d.horizontal ? Mathf.Abs(q.y + line) : Mathf.Abs(q.x - line);
+                float along = d.horizontal ? Mathf.Abs(q.x - mid) : Mathf.Abs(-q.y - mid);
+                if (across < 0.2f && along < d.width * 0.5f + 0.14f + PillarW * 0.5f - 0.02f) return;
+            }
+            placed.Add(q);
+            PillarBox(parent, new Vector3(q.x, PillarH * 0.5f, q.y), mat);
+        }
+
+        // แยกเป็น 3 รอบ: มุม/จุดชน ก่อน (สำคัญสุด) → ขอบประตู → แทรกกลางกำแพง
+        // [2026-12-15 นาเจอ] มุมห้องติดประตู = เสามุม + เสาขอบประตูห่างกันไม่ถึงเมตร ดูเบิ้ล → ขอบประตูที่มีเสามุมใกล้ (< 1.1 ม.) ใช้เสามุมแทน
+        var jambs = new List<Vector2>();
+        var mids = new List<Vector2>();
+        for (int k = 0; k < segs.Count; k++)
+        {
+            var sg = segs[k];
+            float len = (sg.p1 - sg.p0).magnitude;
+            Vector2 dir = (sg.p1 - sg.p0) / Mathf.Max(len, 1e-4f);
+            foreach (int e in new[] { 0, 1 })
+            {
+                Vector2 q = e == 0 ? sg.p0 : sg.p1;
+                bool joined = false;
+                for (int m = 0; m < segs.Count && !joined; m++) if (m != k && OnSeg(q, segs[m])) joined = true;
+                if (joined) Put(q, true, 0.35f);
+                else if (len >= PillarW + JambGap) jambs.Add(q + (e == 0 ? dir : -dir) * (PillarW * 0.5f + JambGap));
+            }
+            if (len > 6f)
+            {
+                int n = Mathf.RoundToInt(len / PillarGap);
+                for (int t = 1; t < n; t++) mids.Add(Vector2.Lerp(sg.p0, sg.p1, t / (float)n));
+            }
+        }
+        foreach (Vector2 q in jambs) Put(q, false, 1.1f);
+        foreach (Vector2 q in mids) Put(q, true, 1.6f);
+    }
+
+    /// <summary>กล่องเสา: ลายต่อหน้า (u 0→1 ทั้งหน้า · v = สูง/4 ม. แถวล่าง = พื้น) · หน้าบนใช้แถวบนสุดของลาย (สีหัวเสา) · วัสดุเดียว (ให้กล้องเฟดได้ทั้งต้น)</summary>
+    private static void PillarBox(Transform parent, Vector3 center, Material mat)
+    {
+        var verts = new List<Vector3>(); var norms = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
+        Vector3 h = new Vector3(PillarW, PillarH, PillarW) * 0.5f;
+        float vTop = PillarH / WallTile;
+        foreach (Vector3 n in FaceNormals)
+        {
+            if (n.y < -0.5f) continue;                      // ไม่มีหน้าล่าง
+            Vector3 up = Mathf.Abs(n.y) > 0.5f ? Vector3.forward : Vector3.up;
+            Vector3 right = Vector3.Cross(up, -n);
+            Vector3 c = Vector3.Scale(n, h), r = right * Mathf.Abs(Vector3.Dot(Vector3.Scale(right, h), right)), u = up * Mathf.Abs(Vector3.Dot(Vector3.Scale(up, h), up));
+            int bi = verts.Count;
+            Vector3[] q = { c - r - u, c - r + u, c + r + u, c + r - u };
+            Vector2[] uv = n.y > 0.5f
+                ? new[] { new Vector2(0.1f, 0.985f), new Vector2(0.1f, 0.995f), new Vector2(0.9f, 0.995f), new Vector2(0.9f, 0.985f) }   // หัวเสา
+                : new[] { new Vector2(0f, 0f), new Vector2(0f, vTop), new Vector2(1f, vTop), new Vector2(1f, 0f) };
+            for (int t = 0; t < 4; t++) { verts.Add(q[t]); norms.Add(n); uvs.Add(uv[t]); }
+            tris.AddRange(new[] { bi, bi + 1, bi + 2, bi, bi + 2, bi + 3 });
+        }
+        var mesh = new Mesh { name = "Pillar" };
+        mesh.SetVertices(verts); mesh.SetNormals(norms); mesh.SetUVs(0, uvs); mesh.SetTriangles(tris, 0);
+        mesh.RecalculateTangents(); mesh.RecalculateBounds();
+        var go = new GameObject("Pillar") { layer = 6 };   // Wall → กล้องเฟดเมื่อบังผู้เล่น
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = center;
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+        go.AddComponent<BoxCollider>().size = h * 2f;
+        go.isStatic = true;
     }
 
     private const float LampSpacing = 7f;
@@ -717,8 +915,8 @@ public static class AreaSetupTool
 
     private enum Style { Concrete, Brick, Tile }
     private const string TexFolder = "Assets/Map/Basement/Textures";
-    private const float WallTile = 4f;    // ลายผนัง 256px = 4 ม.
-    private const float FloorTile = 2f;   // ลายพื้น 128px = 2 ม.
+    private const float WallTile = 4f;    // ลายผนัง 128px = 4 ม. (32 px/ม. ตั้งแต่ 2026-12-15)
+    private const float FloorTile = 2f;   // ลายพื้น 64px = 2 ม.
 
     /// <summary>ห้องไหนใช้ลายอะไร (นาเลือก "ผสมตามห้อง" 2026-12-14) · ห้องใหม่ที่ไม่อยู่ในนี้ = ปูน</summary>
     private static Style StyleOf(string region)
@@ -731,6 +929,8 @@ public static class AreaSetupTool
     private static Material WallMat(Style s) => TexMat("Basement_Wall_" + s, "BW_" + s);
     private static Material FloorMat(Style s) => TexMat("Basement_Floor_" + s, "BF_" + (s == Style.Brick ? "Terrazzo" : s.ToString()));
     private static Material CapMat() => GetMat("Basement_WallCap", new Color(0.085f, 0.085f, 0.085f));
+    /// <summary>ผิวบนแท่นเตี้ยตอนก้อนดำถูกซ่อน — เทาปูนเข้ม ให้ดูเป็น "เนื้อปูนตันที่โดนตัด" ไม่ใช่ช่องว่าง</summary>
+    private static Material CutMat() => GetMat("Basement_VoidCut", new Color(0.2f, 0.2f, 0.19f));
 
     private static Material TexMat(string matName, string texName)
     {
@@ -799,8 +999,23 @@ public static class AreaSetupTool
         Vector3 nB = -nA;
         var mats = new[] { WallMat(sa), WallMat(sb), cap };
         string label = $"Wall_{(a > 0 ? names[a - 1] : "out")}|{(b > 0 ? names[b - 1] : "out")}";
-        return TexturedBox(parent, label, center, size, mats, n => n == nA ? 0 : n == nB ? 1 : 2, WallTile);
+        System.Func<Vector3, int> face = n => n == nA ? 0 : n == nB ? 1 : 2;
+
+        // [2026-12-15] แยกฐานล่าง (บัว) ออกจากตัวกำแพง แบบชั้น 1 — ตอนซ่อนกำแพงฝั่งกล้อง ซ่อนแค่ชิ้นบน
+        // ฐานยังเห็นเป็นเส้นบนพื้น ผู้เล่นรู้ว่าตรงนี้คือกำแพง ไม่ใช่ทางเปิด · คานเหนือประตู (ไม่แตะพื้น) ไม่ต้องแยก
+        float bottom = center.y - size.y * 0.5f;
+        if (bottom > 0.01f || size.y <= BaseH + 0.01f)
+            return TexturedBox(parent, label, center, size, mats, face, WallTile);
+
+        float top = center.y + size.y * 0.5f;
+        TexturedBox(parent, label + "_Base", new Vector3(center.x, bottom + BaseH * 0.5f, center.z),
+            new Vector3(size.x, BaseH, size.z), mats, face, WallTile);
+        return TexturedBox(parent, label, new Vector3(center.x, (BaseH + top) * 0.5f, center.z),
+            new Vector3(size.x, top - BaseH - bottom, size.z), mats, face, WallTile);   // ← ชิ้นนี้ที่ถูกซ่อน
     }
+
+    /// <summary>ความสูงฐานกำแพง = บัวล่างที่วาดในลายผนัง (13px ที่ 32 px/ม. ≈ 0.4 ม.) · ลายต่อกันพอดีเพราะ UV คิดจากตำแหน่งจริง</summary>
+    private const float BaseH = 0.4f;
 
     private const float DoorH = 2.84f;
     private const string KitFolder = "Assets/Map/Basement/Kit";
@@ -810,6 +1025,151 @@ public static class AreaSetupTool
     {
         string na = names[a - 1], nb = names[b - 1];
         return (na.StartsWith("Cell_") && nb == "Jail") || (nb.StartsWith("Cell_") && na == "Jail");
+    }
+
+    /// <summary>ประตูนี้เปิดเข้าห้องไหน (null = ทางเดินต่อทางเดิน ไม่ใส่บาน) · ห้องติดห้อง → ห้องสำคัญ (สอบสวน/ปั่นไฟ) ก่อน</summary>
+    private static string DoorRoomSide(List<string> names, int a, int b, out bool roomIsA)
+    {
+        string na = names[a - 1], nb = names[b - 1];
+        bool IsRoom(string n) => !n.StartsWith("Hallway") && n != "Jail" && !n.StartsWith("Cell_");
+        bool Heavy(string n) => n == "Interrogation" || n == "Generator";
+        roomIsA = IsRoom(na) && (!IsRoom(nb) || Heavy(na) || !Heavy(nb) && string.CompareOrdinal(na, nb) < 0);
+        if (roomIsA) return na;
+        return IsRoom(nb) ? nb : null;
+    }
+
+    private const string DoorAnimFolder = "Assets/Map/Basement/Kit/Anim";
+    private const float DoorPanelW = 1.42f, DoorOpenAngle = 90f;
+
+    /// <summary>
+    /// บานประตูใต้ดิน ใช้ระบบประตูของปอ (DoorController) แบบเดียวกับบ้าน: กด E เปิด/ปิด · ไม่ล็อก (isUnlocked) · ปิดอยู่ตอนเริ่ม
+    /// root = บานพับ (หมุนให้ +X ไปตามช่อง, -Z หันเข้าห้อง) → ลูก "Panel" หมุน 0→90 = เปิดเข้าห้อง
+    /// ไม่ใส่ในลิสต์ซ่อนกำแพง (เหมือนประตูชั้น 1) · ไม่ static (ขยับได้)
+    /// </summary>
+    private static void BuildDoorPanel(Transform parent, string room, Vector3 center, Vector3 inward, float width, bool heavy)
+    {
+        Quaternion rot = Quaternion.LookRotation(-inward, Vector3.up);
+        Vector3 right = rot * Vector3.right;
+        var go = new GameObject($"Door_{room}");
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = center - right * (width * 0.5f);
+        go.transform.localRotation = rot;
+
+        var panel = new GameObject("Panel").transform;
+        panel.SetParent(go.transform, false);
+        GameObject model = Kit(panel, heavy ? "Kit_Door_Heavy" : "Kit_Door_Metal", Vector3.zero, Quaternion.identity,
+            new Vector3(width / DoorPanelW, 1f, 1f), false);
+        Material dm = DoorMat();
+        foreach (Transform t in model.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = false;
+        foreach (MeshRenderer r in model.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = dm;
+        var solid = panel.gameObject.AddComponent<BoxCollider>();
+        solid.center = new Vector3(width * 0.5f, 1.42f, 0f);
+        solid.size = new Vector3(width, 2.8f, 0.12f);
+
+        var trig = go.AddComponent<BoxCollider>();                     // ระยะกด E: ยืนหน้าประตูฝั่งไหนก็ได้
+        trig.isTrigger = true;
+        trig.center = new Vector3(width * 0.5f, 1f, 0f);
+        trig.size = new Vector3(width + 0.4f, 2f, 2.4f);
+        var rb = go.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        go.AddComponent<Animator>().runtimeAnimatorController = DoorController_();
+
+        var dc = go.AddComponent<DoorController>();
+        dc.isUnlocked = true;                                          // ไม่ล็อก (นา: รอฝ่ายเนื้อเรื่องกำหนดทีหลัง)
+        dc.isOpen = false;
+        dc.solidCollider = solid;
+        dc.openSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/Door/Door_Open_Creak.wav");
+        dc.closeSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/Door/Door_Slam_01.wav");
+        dc.doorVolume = 0.6f;
+
+        var marker = go.AddComponent<InteractPromptMarker>();
+        var so = new SerializedObject(marker);
+        so.FindProperty("labelKey").stringValue = "PROMPT_OPEN";
+        so.FindProperty("onlyWhileEnabled").objectReferenceValue = dc;
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        // มอนเดินผ่านประตูที่ไม่ล็อกได้ (แบบบ้าน): ไม่นับบานตอนอบพื้นที่เดิน + ตัวกันเฉพาะตอนล็อก
+        System.Type modT = System.Type.GetType("Unity.AI.Navigation.NavMeshModifier, Unity.AI.Navigation");
+        if (modT != null)
+        {
+            var mso = new SerializedObject(go.AddComponent(modT));
+            var ig = mso.FindProperty("m_IgnoreFromBuild");
+            if (ig != null) { ig.boolValue = true; mso.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+        var nav = new GameObject("NavBlock");
+        nav.transform.SetParent(go.transform, false);
+        var obs = nav.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+        obs.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+        obs.center = solid.center;
+        obs.size = new Vector3(width, 2.8f, 0.3f);
+        obs.carving = true;
+        obs.carveOnlyStationary = true;
+        nav.AddComponent<DoorNavBlocker>().door = dc;
+    }
+
+    private static Material DoorMat()
+    {
+        string path = $"{MatFolder}/Basement_Door.mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null) return m;
+        string texPath = $"{KitFolder}/Basement_Door_Atlas.png";
+        if (AssetImporter.GetAtPath(texPath) is TextureImporter imp)
+        {
+            imp.filterMode = FilterMode.Point;
+            imp.mipmapEnabled = false;
+            imp.wrapMode = TextureWrapMode.Clamp;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            imp.SaveAndReimport();
+        }
+        m = GetMat("Basement_Door", Color.white);
+        Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+        m.mainTexture = tex;
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.15f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>Animator ประตูใต้ดิน (สร้างครั้งแรกครั้งเดียว): ปิด(เริ่ม) → เปิด 0→90 · เปิด → ปิด 90→0 · พารามิเตอร์ IsOpen เหมือนประตูบ้าน</summary>
+    private static RuntimeAnimatorController DoorController_()
+    {
+        string path = $"{DoorAnimFolder}/BasementDoor.controller";
+        var ac = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
+        if (ac != null) return ac;
+        if (!AssetDatabase.IsValidFolder(DoorAnimFolder)) AssetDatabase.CreateFolder("Assets/Map/Basement/Kit", "Anim");
+        AnimationClip Clip(string name, float from, float to)
+        {
+            var c = new AnimationClip { name = name };
+            foreach (string ax in new[] { "x", "y", "z" })
+            {
+                float a0 = ax == "y" ? from : 0f, a1 = ax == "y" ? to : 0f;
+                AnimationUtility.SetEditorCurve(c, EditorCurveBinding.FloatCurve("Panel", typeof(Transform), "localEulerAnglesRaw." + ax),
+                    AnimationCurve.EaseInOut(0f, a0, 0.7f, a1));
+            }
+            AssetDatabase.CreateAsset(c, $"{DoorAnimFolder}/{name}.anim");
+            return c;
+        }
+        AnimationClip open = Clip("BasementDoor_Open", 0f, DoorOpenAngle), close = Clip("BasementDoor_Close", DoorOpenAngle, 0f);
+        ac = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+        ac.AddParameter("IsOpen", AnimatorControllerParameterType.Bool);
+        var sm = ac.layers[0].stateMachine;
+        var idle = sm.AddState("Closed");
+        var sOpen = sm.AddState("Open"); sOpen.motion = open;
+        var sClose = sm.AddState("Close"); sClose.motion = close;
+        sm.defaultState = idle;
+        void Tr(UnityEditor.Animations.AnimatorState from, UnityEditor.Animations.AnimatorState to, bool isOpen)
+        {
+            var t = from.AddTransition(to);
+            t.hasExitTime = false;
+            t.duration = 0f;
+            t.AddCondition(isOpen ? UnityEditor.Animations.AnimatorConditionMode.If : UnityEditor.Animations.AnimatorConditionMode.IfNot, 0f, "IsOpen");
+        }
+        Tr(idle, sOpen, true);
+        Tr(sClose, sOpen, true);
+        Tr(sOpen, sClose, false);
+        AssetDatabase.SaveAssets();
+        return ac;
     }
 
     /// <summary>วางชิ้นส่วนจาก Blender (FBX ใน Kit/) · วัสดุ atlas ชุดเดียว · collider = กล่องพอดีตัว (ถ้าขอ)</summary>
@@ -934,7 +1294,21 @@ public static class AreaSetupTool
     {
         GameObject links = null;
         foreach (GameObject r in bs.GetRootGameObjects()) if (r.name == LinksRoot) links = r;
-        if (links != null) return;   // มีแล้ว = ไม่แตะ (อาจย้ายเองไปแล้ว)
+        if (links != null)
+        {
+            // มีแล้ว = ไม่สร้างใหม่ · แต่จุดเกิด/บันไดขึ้นต้องตามผัง (ผัง v2 ย้ายบันได) → ย้ายให้ตรงทุกครั้ง
+            Transform sp = links.transform.Find("Spawn_" + SpawnInBasement);
+            if (sp != null) sp.localPosition = PxToLocal(SpawnBasementPx.x, SpawnBasementPx.y, 0.05f);
+            Transform up = links.transform.Find("Stairs_Up_ToHouse");
+            if (up != null)
+            {
+                up.localPosition = PxToLocal(StairsPx.center.x, StairsPx.center.y + 6f, 1.5f);
+                BoxCollider bc = up.GetComponent<BoxCollider>();
+                if (bc != null) bc.size = new Vector3(StairsPx.width * S + 0.5f, 3f, StairsPx.height * S + 1.5f);
+            }
+            links.transform.position = origin;
+            return;
+        }
 
         links = new GameObject(LinksRoot);
         links.transform.position = origin;
