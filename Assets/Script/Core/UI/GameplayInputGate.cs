@@ -12,5 +12,6 @@ public static class GameplayInputGate
                                     || HidingSpot.IsPlayerHidden        // แอบอยู่ในตู้/ใต้โต๊ะ = ห้ามเปิดสมุด/ฮอตบาร์/ยิง/ตี
                                     || DoorBarricadeStruggle.AnyActive // [ข้อ 1] ยันประตูอยู่ = ห้ามเปิดสมุด/ฮอตบาร์
                                     || MinionGrabStruggle.AnyActive    // [2026-11-21] โดนมินเนียนตะครุบ = คลิกซ้ายใช้สะบัด ไม่ใช่ยิง/ตี
+                                    || AreaService.IsTraveling         // [2026-12-14] กำลังย้ายพื้นที่ (จอมืด) = ห้ามเปิดสมุด/ยิง
                                     || (TutorialCardPresenter.AnyOpen && !JournalController.IsAnyOpen);   // [2026-11-28] การ์ดคำสอนเด้งกลางเกม = ห้ามเปิดสมุด/ฮอตบาร์ (เปิดดูซ้ำจากในสมุดไม่นับ ไม่งั้นสมุดปิดไม่ได้)
 }

@@ -112,6 +112,8 @@ public class WorldLighting : MonoBehaviour
     [SerializeField] private Transform shadowFocus;
     [Tooltip("จำนวนไฟใกล้สุดที่สร้างเงาได้พร้อมกัน")]
     [SerializeField, Min(1)] private int maxShadowLamps = 3;
+    [Tooltip("[2026-12-14] หาผู้เล่น (Tag Player) มาเป็น Shadow Focus เองตอนเริ่ม — ใช้ในซีนพื้นที่ (ใต้ดิน) ที่ลากผู้เล่นใส่ช่องไม่ได้เพราะอยู่คนละซีน")]
+    [SerializeField] private bool findPlayerAsShadowFocus = false;
 
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly Color GlowOffColor = new Color(0.08f, 0.08f, 0.08f, 1f);
@@ -170,13 +172,40 @@ public class WorldLighting : MonoBehaviour
         foreach (Lamp lamp in lamps) LampOverrides.UnregisterManaged(lamp.light);
     }
 
-    private void OnEnable() => GameEventBus.Subscribe<WorldVisualsSwappedEvent>(OnSwapped);
-    private void OnDisable() => GameEventBus.Unsubscribe<WorldVisualsSwappedEvent>(OnSwapped);
+    private void OnEnable()
+    {
+        GameEventBus.Subscribe<WorldVisualsSwappedEvent>(OnSwapped);
+        GameEventBus.Subscribe<AreaChangedEvent>(OnAreaChanged);
+    }
+
+    private void OnDisable()
+    {
+        GameEventBus.Unsubscribe<WorldVisualsSwappedEvent>(OnSwapped);
+        GameEventBus.Unsubscribe<AreaChangedEvent>(OnAreaChanged);
+    }
 
     private void Start()
     {
+        if (findPlayerAsShadowFocus && shadowFocus == null)
+        {
+            GameObject p = GameObject.FindGameObjectWithTag("Player");   // อยู่คนละซีนกับผู้เล่น ลากใส่ช่องไม่ได้
+            if (p != null) shadowFocus = p.transform;
+        }
         IWorldModeService world = ServiceLocator.GetOptional<IWorldModeService>();
         Apply(world != null ? world.VisibleWorld : WorldMode.Real, instant: true);
+    }
+
+    // ───── [2026-12-14] หลายพื้นที่ (ใต้ดิน ฯลฯ โหลดซ้อนซีนหลัก) ─────
+    // แสงรอบตัว (ambient) เป็นค่าเดียวทั้งเกม → ให้เฉพาะ WorldLighting ของ "พื้นที่ที่ผู้เล่นอยู่" เป็นคนตั้ง
+    // ไฟในห้อง (ใต้ Lamps Root) ของทุกพื้นที่ยังทำงานตามโลก PTSD เหมือนเดิม
+    // (แดด/จันทร์ของซีนหลักตอนอยู่พื้นที่อื่น = AreaService ปิดให้)
+    private bool OwnsAmbient => AreaService.IsCurrentAreaScene(gameObject.scene);
+
+    private void OnAreaChanged(AreaChangedEvent e)
+    {
+        if (!OwnsAmbient) return;
+        BeginFade();
+        Set(current, 1f);   // ตั้งแสงรอบตัวของพื้นที่นี้ทันที (เกิดกลางจอมืด)
     }
 
     private void OnSwapped(WorldVisualsSwappedEvent e) => Apply(e.Visible, instant: false);
@@ -221,8 +250,11 @@ public class WorldLighting : MonoBehaviour
     {
         Mood m = mode == WorldMode.Real ? real : ptsd;
 
-        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = Color.Lerp(fromAmbient, m.ambient, k);
+        if (OwnsAmbient)
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = Color.Lerp(fromAmbient, m.ambient, k);
+        }
 
         if (mainLight != null)
         {
