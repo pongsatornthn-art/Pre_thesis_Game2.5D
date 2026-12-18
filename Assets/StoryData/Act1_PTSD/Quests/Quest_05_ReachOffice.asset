@@ -41,6 +41,7 @@ MonoBehaviour:
           rid: -2
         hiddenUntilAvailable: 0
         timeLimitSeconds: 0
+        mapRoomId: Bathroom
         flag: {fileID: 11400000, guid: 424eee59f19c4c0695e73942ee139461, type: 2}
     - rid: 398983720049573986
       type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
@@ -51,6 +52,7 @@ MonoBehaviour:
           rid: 398983720049573987
         hiddenUntilAvailable: 1
         timeLimitSeconds: 0
+        mapRoomId: Office
         flag: {fileID: 11400000, guid: 85a68f2d9d4233f468ee1b1d56036e11, type: 2}
     - rid: 398983720049573987
       type: {class: HasFlagCondition, ns: , asm: Assembly-CSharp}

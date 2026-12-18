@@ -274,3 +274,4 @@ QUEST_08_SECRET_OBJ3;เข้าห้องลับ;Enter the secret room
 PROMPT_STAIRS_DOWN;ลงบันได;Go down
 PROMPT_STAIRS_UP;ขึ้นบันได;Go up
 AREA_BLOCKED_PTSD;ตอนนี้ไปไหนไม่ได้... ต้องตั้งสติก่อน;I can't go anywhere like this... I need to pull myself together.
+PUZZLE_SCAN_HINT;Q  สแกน;Q  Scan

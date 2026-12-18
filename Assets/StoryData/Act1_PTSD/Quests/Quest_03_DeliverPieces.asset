@@ -35,6 +35,7 @@ MonoBehaviour:
           rid: -2
         hiddenUntilAvailable: 0
         timeLimitSeconds: 0
+        mapRoomId: Classroom
         flag: {fileID: 11400000, guid: d110443d68ff43e42a08ecae1848d8b7, type: 2}
     - rid: 2958633127395721289
       type: {class: QuestCompletedCondition, ns: , asm: Assembly-CSharp}

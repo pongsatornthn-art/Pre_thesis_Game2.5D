@@ -14,6 +14,30 @@ public class StalkerAI : MonoBehaviour, IDamageable
     public bool hasSuperArmor = false;
     private Coroutine superArmorCoroutine;
 
+    [Header("โหมดคลั่ง (2026-12-18 นา: ยิงสตันบ่อย = บอสโหดขึ้น)")]
+    [Tooltip("ติ๊ก = เปิดโหมดคลั่ง · ไม่ติ๊ก = ยิงแล้วสตันได้ตลอดเหมือนเดิม")]
+    public bool enableEnrage = true;
+    [Tooltip("โดนสตันครบกี่ครั้งถึงจะคลั่ง (คลั่งค้างจนกว่าจะออกจากโลก PTSD)")]
+    [Min(1)] public int stunsToEnrage = 3;
+    [Tooltip("ความเร็ววิ่งไล่ตอนคลั่ง (ปกติใช้ช่อง Chase Speed · ผู้เล่นวิ่งเต็มที่ = 5)")]
+    [Min(0.1f)] public float enragedChaseSpeed = 6.5f;
+    [Tooltip("คลั่งแล้วตัว/หัวโตขึ้นกี่เท่า (1 = ไม่โต)")]
+    [Min(1f)] public float enrageScale = 1.3f;
+    [Tooltip("ค่อยๆ โตจนสุดภายในกี่วินาที")]
+    [Min(0f)] public float enrageGrowSeconds = 1f;
+    [Tooltip("ชิ้นที่จะให้โต (เว้นว่าง = หารูปสไปรท์ลูกของบอสเอง) · ถ้าวันหลังมีหัวแยกชิ้น ลากหัวมาใส่ช่องนี้")]
+    public Transform enrageVisual;
+    [Tooltip("เสียงตอนเริ่มคลั่ง (เว้นว่าง = ใช้ Chase Roar Clip / Scream Clip)")]
+    public AudioClip enrageClip;
+    [Range(0f, 1f)] public float enrageVolume = 1f;
+
+    /// <summary>บอสกำลังคลั่งอยู่ไหม (คลั่ง = ยิงไม่สตัน + วิ่งเร็วขึ้น)</summary>
+    public bool IsEnraged { get; private set; }
+    private int stunCount;
+    private float baseChaseSpeed;
+    private Vector3 baseVisualScale = Vector3.one;
+    private Coroutine enrageGrowRoutine;
+
     [Header("Audio")]
     public AudioClip screamClip;
     [Range(0f, 1f)] public float screamVolume = 1f;
@@ -105,6 +129,69 @@ public class StalkerAI : MonoBehaviour, IDamageable
         Awareness = GetComponent<AwarenessSystem>();
         if (Awareness == null) Awareness = gameObject.AddComponent<AwarenessSystem>();
         Awareness.fillRateBase = hearingFillRate;   // [2026-11-24] เดิม 80 = ได้ยินแล้วเกจขึ้นช้า ผู้เล่นหนีไปไกลแล้ว
+
+        // [2026-12-18] โหมดคลั่ง — จำค่าเดิมไว้คืนตอนออกจาก PTSD / โหลดเซฟ
+        baseChaseSpeed = chaseSpeed;
+        if (enrageVisual == null)
+        {
+            // หาตัวรูปบอสจริง (มี MonsterSpriteAnimator) ก่อน — กันไปโดนเงา BlobShadow · ไม่ขยายตัวหลัก (ชนกับ NavMesh/คอลไลเดอร์)
+            MonsterSpriteAnimator anim = GetComponentInChildren<MonsterSpriteAnimator>(true);
+            Transform t = anim != null ? anim.transform : GetComponentInChildren<SpriteRenderer>(true)?.transform;
+            if (t != null && t != transform) enrageVisual = t;
+        }
+        if (enrageVisual != null) baseVisualScale = enrageVisual.localScale;
+        else if (enableEnrage) Debug.LogWarning("[StalkerAI] โหมดคลั่ง: หารูปบอสที่จะให้โตไม่เจอ — ลากชิ้นที่จะให้โตใส่ช่อง Enrage Visual (ยังเร็วขึ้น/ไม่สตันตามปกติ)", this);
+
+        GameEventBus.Subscribe<WorldModeChangedEvent>(OnWorldModeChanged);
+        GameEventBus.Subscribe<GameLoadedEvent>(OnGameLoaded);
+    }
+
+    private void OnWorldModeChanged(WorldModeChangedEvent e) { if (e.ExitedPtsd) ResetEnrage(); }
+    private void OnGameLoaded(GameLoadedEvent e) => ResetEnrage();
+
+    /// <summary>บอสคลั่ง: วิ่งเร็วขึ้น · ยิงไม่สตัน · ตัวค่อยๆ โต · คำราม 1 ที</summary>
+    private void Enrage()
+    {
+        if (IsEnraged) return;
+        IsEnraged = true;
+        chaseSpeed = enragedChaseSpeed;
+        if (Agent != null && currentState is StalkerStateChase) Agent.speed = chaseSpeed;
+
+        AudioClip clip = enrageClip != null ? enrageClip : (chaseRoarClip != null ? chaseRoarClip : screamClip);
+        IAudioService audio = ServiceLocator.GetOptional<IAudioService>();
+        if (audio != null && clip != null) audio.PlaySFX(clip, transform.position, enrageVolume, false);
+
+        if (enrageVisual != null && isActiveAndEnabled)
+        {
+            if (enrageGrowRoutine != null) StopCoroutine(enrageGrowRoutine);
+            enrageGrowRoutine = StartCoroutine(EnrageGrowRoutine());
+        }
+        Debug.Log("<color=red>🦇 Stalker คลั่งแล้ว! วิ่งเร็วขึ้น + ยิงไม่สตันอีก</color>");
+    }
+
+    private System.Collections.IEnumerator EnrageGrowRoutine()
+    {
+        Vector3 from = enrageVisual.localScale;
+        Vector3 to = baseVisualScale * enrageScale;
+        float t = 0f;
+        while (t < enrageGrowSeconds)
+        {
+            t += Time.deltaTime;
+            enrageVisual.localScale = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / enrageGrowSeconds));
+            yield return null;
+        }
+        enrageVisual.localScale = to;
+        enrageGrowRoutine = null;
+    }
+
+    /// <summary>กลับเป็นบอสปกติ (ออกจากโลก PTSD / โหลดเซฟ)</summary>
+    public void ResetEnrage()
+    {
+        stunCount = 0;
+        IsEnraged = false;
+        chaseSpeed = baseChaseSpeed;
+        if (enrageGrowRoutine != null) { StopCoroutine(enrageGrowRoutine); enrageGrowRoutine = null; }
+        if (enrageVisual != null) enrageVisual.localScale = baseVisualScale;
     }
 
     private void Start()
@@ -125,6 +212,8 @@ public class StalkerAI : MonoBehaviour, IDamageable
     private void OnDestroy()
     {
         PTSDMonsterAI.OnMinionShout -= HandleMinionShout;
+        GameEventBus.Unsubscribe<WorldModeChangedEvent>(OnWorldModeChanged);
+        GameEventBus.Unsubscribe<GameLoadedEvent>(OnGameLoaded);
     }
 
     private void HandleMinionShout(Vector3 minionPos)
@@ -337,7 +426,11 @@ public class StalkerAI : MonoBehaviour, IDamageable
     {
         if (isInvincible)
         {
-            if (hasSuperArmor)
+            if (IsEnraged)
+            {
+                Debug.Log("<color=red>🦇 Stalker คลั่งอยู่ — ยิงไม่สตันแล้ว</color>");   // [2026-12-18] โหมดคลั่ง
+            }
+            else if (hasSuperArmor)
             {
                 Debug.Log("<color=magenta>🦇 Stalker มี Super Armor อยู่!</color>");
             }
@@ -349,6 +442,9 @@ public class StalkerAI : MonoBehaviour, IDamageable
 
                 if (superArmorCoroutine != null) StopCoroutine(superArmorCoroutine);
                 superArmorCoroutine = StartCoroutine(SuperArmorRoutine(5f));
+
+                // [2026-12-18] นับครั้งที่สตัน — ครบแล้วคลั่ง (ครั้งสุดท้ายยังชะงักอยู่ แล้วค่อยๆ โตระหว่างนั้น)
+                if (enableEnrage && ++stunCount >= stunsToEnrage) Enrage();
             }
         }
     }

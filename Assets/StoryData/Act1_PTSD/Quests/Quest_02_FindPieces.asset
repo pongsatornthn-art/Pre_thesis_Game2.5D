@@ -35,5 +35,6 @@ MonoBehaviour:
           rid: -2
         hiddenUntilAvailable: 0
         timeLimitSeconds: 0
+        mapRoomId: StairHall, BottomRight
         counter: {fileID: 11400000, guid: 5879380800fb2234eb9a689095f2b6ea, type: 2}
         target: 2

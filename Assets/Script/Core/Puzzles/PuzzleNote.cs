@@ -54,7 +54,16 @@ public class PuzzleNote : MonoBehaviour
     {
         if (hovered == on) return;
         hovered = on;
-        if (highlight != null) highlight.SetHighlighted(on);
+        if (highlight != null) highlight.SetHighlighted(hovered || scanGlow);
+    }
+
+    // [2026-12-18] กด Q สแกน = เรืองชั่วครู่
+    private bool scanGlow;
+    public void SetScanGlow(bool on)
+    {
+        if (scanGlow == on) return;
+        scanGlow = on;
+        if (highlight != null) highlight.SetHighlighted(hovered || scanGlow);
     }
 
     public string Title => Pick(titleKey, titleThai, titleEnglish);

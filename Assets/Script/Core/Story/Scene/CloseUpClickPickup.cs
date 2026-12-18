@@ -109,7 +109,9 @@ public class CloseUpClickPickup : MonoBehaviour, IPresenceGate
         if (TutorialCardPresenter.AnyOpen) return;   // [2026-11-28] การ์ดสอนเปิดอยู่ = คลิกไม่ทะลุไปเก็บของ
 
         bool hovering = IsMouseOver();
-        if (hoverHighlight != null && hoverHighlight.activeSelf != hovering) hoverHighlight.SetActive(hovering);
+        PuzzleScan.PressedThisFrame(armedView != null ? armedView.ViewCamera : null);   // [2026-12-18] กด Q = คลื่นโซนาแผ่ออก (หลายชิ้นในมุมเดียวกันใช้คลื่นร่วมกัน)
+        bool glow = hovering || PuzzleScan.GlowAt(transform.position);                  // เรืองตอนคลื่นไปถึงตัวนี้
+        if (hoverHighlight != null && hoverHighlight.activeSelf != glow) hoverHighlight.SetActive(glow);
 
         if (hovering && Input.GetMouseButtonDown(0)) Pick();
     }

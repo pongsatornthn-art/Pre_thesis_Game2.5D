@@ -42,6 +42,7 @@ MonoBehaviour:
           rid: -2
         hiddenUntilAvailable: 0
         timeLimitSeconds: 0
+        mapRoomId: Office
         flag: {fileID: 11400000, guid: 7f76d34f083b4fffb9dcf3b53e70ae61, type: 2}
     - rid: 398983720049573992
       type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
@@ -52,6 +53,7 @@ MonoBehaviour:
           rid: 398983720049573994
         hiddenUntilAvailable: 1
         timeLimitSeconds: 0
+        mapRoomId: Classroom
         flag: {fileID: 11400000, guid: 46efdc74cdb6cce4fbc7ccd23107dca3, type: 2}
     - rid: 398983720049573993
       type: {class: FlagObjective, ns: , asm: Assembly-CSharp}
@@ -62,6 +64,7 @@ MonoBehaviour:
           rid: 398983720049573995
         hiddenUntilAvailable: 1
         timeLimitSeconds: 0
+        mapRoomId: Classroom
         flag: {fileID: 11400000, guid: 11947df07b2532347b052d3168b19e3c, type: 2}
     - rid: 398983720049573994
       type: {class: HasFlagCondition, ns: , asm: Assembly-CSharp}

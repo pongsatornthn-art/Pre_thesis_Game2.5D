@@ -80,7 +80,21 @@ public class PuzzleBook : MonoBehaviour
     {
         if (hovered == on) return;
         hovered = on;
-        if (highlight != null) highlight.SetHighlighted(on && !IsPulled);
+        RefreshGlow();
+    }
+
+    // [2026-12-18] กด Q สแกน = เรืองอย่างเดียว ไม่เลื่อนออกมาเหมือนตอนชี้ (ไม่เฉลยว่าเล่มไหนถูก)
+    private bool scanGlow;
+    public void SetScanGlow(bool on)
+    {
+        if (scanGlow == on) return;
+        scanGlow = on;
+        RefreshGlow();
+    }
+
+    private void RefreshGlow()
+    {
+        if (highlight != null) highlight.SetHighlighted((hovered || scanGlow) && !IsPulled && anim == null);
     }
 
     /// <summary>ดึงออก — คืนค่าว่าเป็นเล่มที่ถูกไหม (เล่มผิดจะเลื่อนกลับเอง)

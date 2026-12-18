@@ -30,6 +30,12 @@ public abstract class QuestObjective
     [Tooltip("สำรองไว้สำหรับเป้าหมายจับเวลา (ช่อง 'ระยะเวลา' ในการ์ด Figma) — ตอนนี้ยังไม่ทำงาน · 0 = ไม่จำกัด")]
     [Min(0f)] public float timeLimitSeconds;
 
+    [Header("แผนที่ (2026-12-18)")]
+    [Tooltip("ชื่อห้องบนแผนที่ที่ต้องไปทำข้อนี้ — ต้องตรงกับช่อง Room Id ของกรอบห้อง (MapRoomMarker) บนหน้าแผนที่\n" +
+             "ข้อนี้ยังไม่เสร็จ = ห้องนั้นขึ้นกรอบเรืองบนแผนที่ · เว้นว่าง = ไม่ขึ้นบนแผนที่\n" +
+             "หลายห้องคั่นด้วย , เช่น Kitchen, Library")]
+    public string mapRoomId;
+
     public string ObjectiveId => objectiveId;
 
     /// <summary>ข้อนี้เริ่มทำได้หรือยัง (ผ่านเงื่อนไข requires)</summary>

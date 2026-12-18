@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,11 +29,51 @@ public class MapPage : JournalPage
         typeof(JournalPage).GetField("shortcutKey", bf)?.SetValue(this, KeyCode.M);
     }
 
+    [Header("กรอบห้องตามเควส (2026-12-18)")]
+    [Tooltip("กรอบห้องบนแผนที่ (เว้นว่าง = หา MapRoomMarker ใต้หน้านี้เอง)")]
+    [SerializeField] private MapRoomMarker[] roomMarkers;
+
     public override void Refresh()
     {
         bool has = HasMap();
         if (mapImage != null) mapImage.gameObject.SetActive(has);
         if (noMapMessage != null) noMapMessage.SetActive(!has);
+        RefreshRoomMarkers(has);
+    }
+
+    /// <summary>ห้องที่มีเป้าหมายเควสยังไม่เสร็จ (เควสกำลังทำ + ข้อนั้นโชว์ในสมุดแล้ว) = ขึ้นกรอบ</summary>
+    private void RefreshRoomMarkers(bool hasMap)
+    {
+        if (roomMarkers == null || roomMarkers.Length == 0) roomMarkers = GetComponentsInChildren<MapRoomMarker>(true);
+        if (roomMarkers.Length == 0) return;
+
+        foreach (MapRoomMarker m in roomMarkers) if (m != null) m.SetShown(false);
+        if (!hasMap) return;
+
+        IQuestService quests = ServiceLocator.GetOptional<IQuestService>();
+        IReadOnlyList<QuestData> journal = quests?.Journal;
+        if (journal == null) return;
+
+        foreach (QuestData q in journal)
+        {
+            if (q == null || q.objectives == null || quests.GetState(q) != QuestState.Active) continue;
+            foreach (QuestObjective obj in q.objectives)
+            {
+                if (obj == null || string.IsNullOrEmpty(obj.mapRoomId)) continue;
+                if (quests.IsObjectiveDone(q, obj) || !quests.IsObjectiveVisible(q, obj)) continue;
+
+                // หลายห้องคั่นด้วย , ได้ เช่น "Kitchen, Library"
+                foreach (string room in obj.mapRoomId.Split(','))
+                {
+                    if (string.IsNullOrWhiteSpace(room)) continue;
+                    bool found = false;
+                    foreach (MapRoomMarker m in roomMarkers)
+                        if (m != null && m.Matches(room)) { m.SetShown(true); found = true; }
+                    if (!found)
+                        Debug.LogWarning($"[MapPage] เควส '{q.name}' ชี้ห้อง '{room.Trim()}' แต่บนแผนที่ไม่มีกรอบห้องชื่อนี้ (MapRoomMarker ช่อง Room Id)", this);
+                }
+            }
+        }
     }
 
     private bool HasMap()

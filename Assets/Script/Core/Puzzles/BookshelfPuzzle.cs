@@ -144,6 +144,10 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
     public string hintLeft = "<  A";
     public string hintRight = "D  >";
     public string hintExit = "ESC";
+    [Tooltip("[2026-12-18] ป้ายปุ่มสแกน (Key ใน LocalizationData.csv · เว้นว่าง = ไม่โชว์ป้าย แต่กด Q ได้)")]
+    public string hintScanKey = "PUZZLE_SCAN_HINT";
+    [Tooltip("[2026-12-18] ขั้นดึงหนังสือ: ติ๊ก = กด Q แล้วหนังสือที่คลิกได้เรือง (ระวัง: ถ้าคลิกได้แค่เล่มกลไก = เฉลยคำตอบ) · ไม่ติ๊ก = เรืองกระดาษคำใบ้ซ้ำแทน")]
+    public bool scanRevealsBooks = false;
 
     [Header("เสียง (เว้นว่างได้)")]
     public AudioClip switchViewSound;
@@ -297,8 +301,53 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SwitchView(-1);
         else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SwitchView(1);
 
+        Camera viewCam = views[viewIndex] != null ? views[viewIndex].GetComponentInChildren<Camera>() : null;
+        if (PuzzleScan.PressedThisFrame(viewCam)) StartScan();
+        UpdateScan();
+
         if (IsWalking) { SetHover(null); SetClueHover(null); SetNoteHover(null); return; }
         UpdateHoverAndClick();
+    }
+
+    // ───────── [2026-12-18 นา] กด Q สแกน — คลื่นโซนาแผ่ออกไป ของที่ทำได้ในขั้นนี้เรืองตอนคลื่นไปถึง (ไม่เฉลยเล่มถูก) ─────────
+    private bool scanning;
+    private PuzzleClue scanClue;
+    private PuzzleNote scanNote;
+    private readonly List<PuzzleBook> scanBooks = new List<PuzzleBook>();
+
+    private void StartScan()
+    {
+        StopScan();
+        scanning = true;
+        if (requiredClue != null && !requiredClue.Inspected) { scanClue = requiredClue; return; }      // ขั้น 1: รอยเลื่อนหน้าตู้
+        if (SequenceMode && Note != null && !Note.HasRead && !NoteLocked) { scanNote = Note; return; } // ขั้น 2: กระดาษบนเครื่องพิมพ์ดีด
+        // ขั้น 3: ปกติเรืองกระดาษซ้ำ (บอกให้อ่านคำใบ้อีกที) — หนังสือที่คลิกได้มีแค่เล่มกลไก เรืองหนังสือ = เฉลย
+        if (!scanRevealsBooks && Note != null && !NoteLocked) { scanNote = Note; return; }
+        if (BooksLocked || books == null) return;
+        foreach (PuzzleBook b in books)
+            if (b != null && !b.IsPulled && !b.IsBusy) scanBooks.Add(b);
+    }
+
+    // ทุกเฟรม: ชิ้นไหนคลื่นไปถึงแล้ว = เรือง · ค้างครบเวลา = ดับ
+    private void UpdateScan()
+    {
+        if (!scanning) return;
+        if (!PuzzleScan.Active) { StopScan(); return; }
+        if (scanClue != null) scanClue.SetScanGlow(PuzzleScan.GlowAt(scanClue.transform.position));
+        if (scanNote != null) scanNote.SetScanGlow(PuzzleScan.GlowAt(scanNote.transform.position));
+        foreach (PuzzleBook b in scanBooks) if (b != null) b.SetScanGlow(PuzzleScan.GlowAt(b.transform.position));
+    }
+
+    private void StopScan()
+    {
+        if (!scanning) return;
+        scanning = false;
+        if (scanClue != null) scanClue.SetScanGlow(false);
+        if (scanNote != null) scanNote.SetScanGlow(false);
+        foreach (PuzzleBook b in scanBooks) if (b != null) b.SetScanGlow(false);
+        scanClue = null;
+        scanNote = null;
+        scanBooks.Clear();
     }
 
     public void Enter()
@@ -329,6 +378,8 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         look = Vector2.zero;
         IsActive = false;
         solving = false;
+        StopScan();
+        PuzzleScan.Stop();
         SetHover(null);
         SetClueHover(null);   // [นา 2026-11-24]
         SetNoteHover(null);
@@ -843,6 +894,8 @@ public class BookshelfPuzzle : MonoBehaviour, ISaveable
         Label(hintLeft, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(60f, 0f), TextAlignmentOptions.Left, 44);
         Label(hintRight, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-60f, 0f), TextAlignmentOptions.Right, 44);
         Label(hintExit, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(40f, 30f), TextAlignmentOptions.BottomLeft, 26);
+        if (!string.IsNullOrEmpty(hintScanKey))   // [2026-12-18] ป้ายปุ่มสแกน มุมขวาล่าง
+            Label(PuzzleNote.Pick(hintScanKey, "Q  สแกน", "Q  Scan"), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 30f), TextAlignmentOptions.BottomRight, 26);
         counterText = Label("", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), TextAlignmentOptions.Bottom, 26);
         hintRoot.SetActive(false);
     }
