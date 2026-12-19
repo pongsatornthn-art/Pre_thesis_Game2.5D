@@ -47,6 +47,7 @@ public class MonsterSpriteAnimator : MonoBehaviour
     private NavMeshAgent agent;
     private PTSDMonsterAI minion;
     private StalkerAI stalker;
+    private WhisperAI whisper;
     private Transform motion;
     private Vector3 lastPos;
     private Vector3 velocity;
@@ -63,6 +64,7 @@ public class MonsterSpriteAnimator : MonoBehaviour
         agent = GetComponentInParent<NavMeshAgent>();
         minion = GetComponentInParent<PTSDMonsterAI>();
         stalker = GetComponentInParent<StalkerAI>();
+        whisper = GetComponentInParent<WhisperAI>();
         // วัดความเร็วจากตัวที่เดินจริง (ตัวแม่ที่มี NavMeshAgent) — ไม่ใช่ตัวภาพ ซึ่งอาจโดนสั่น/ขยับเล็กๆ ตอนกรีดร้อง
         motion = agent != null ? agent.transform : transform;
         lastPos = motion.position;
@@ -91,12 +93,15 @@ public class MonsterSpriteAnimator : MonoBehaviour
         // 2) ท่า
         string state = minion != null ? minion.CurrentStateName
                      : stalker != null && stalker.CurrentState != null ? stalker.CurrentState.GetType().Name : "";
-        bool attacking = state == "StateAttack" || state == "StateGrabScream" || state == "StalkerStateKill";
+        bool attacking = state == "StateAttack" || state == "StateGrabScream" || state == "StalkerStateKill"
+                         || (whisper != null && whisper.IsAttackingAnim);
         if (attacking && !wasAttacking) attackOneShotDone = false; // เพิ่งเข้าท่าตี → เล่นท่าตีใหม่
         wasAttacking = attacking;
 
         // 3) ทิศ
-        Transform target = minion != null ? minion.PlayerTransform : stalker != null ? stalker.PlayerTransform : null;
+        Transform target = minion != null ? minion.PlayerTransform
+                         : stalker != null ? stalker.PlayerTransform
+                         : whisper != null ? whisper.PlayerTransform : null;
         if (attacking && target != null)
         {
             Vector3 toTarget = target.position - motion.position; toTarget.y = 0f;
@@ -165,6 +170,7 @@ public class MonsterSpriteAnimator : MonoBehaviour
     {
         if (runThreshold > 0f) return runThreshold;
         if (minion != null) return (minion.patrolSpeed + minion.chaseSpeed) * 0.5f;
+        if (whisper != null) return (whisper.moveSpeedTracking + whisper.fleeSpeed) * 0.5f;
         return 3.5f;
     }
 

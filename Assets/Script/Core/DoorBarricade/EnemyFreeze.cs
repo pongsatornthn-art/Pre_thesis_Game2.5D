@@ -130,6 +130,7 @@ public class EnemyFreeze : MonoBehaviour
         if (DoorBarricadeStruggle.AnyActive) return "ดันประตู";
         if (MinionGrabStruggle.AnyActive) return "มินเนียนจับ";
         if (StalkerJumpscareUI.AnyActive) return "บอสจับ";
+        if (WhisperJumpscareUI.AnyActive) return "วิสเพอร์จู่โจม";
         if (PTSDMinigameController.AnyActive) return "คุมหายใจ PTSD";
         if (SafeMinigame.AnyActive) return "ตู้เซฟ";
         if (MinigameBase.AnyRunning) return "มินิเกม";
@@ -170,6 +171,12 @@ public class EnemyFreeze : MonoBehaviour
         if (!StalkerJumpscareUI.AnyActive)   // บอสกำลังจับ = บอสหยุดตัวเองอยู่แล้ว อย่ายุ่ง
             foreach (StalkerAI b in FindObjectsByType<StalkerAI>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 Freeze(b, b.Agent);
+
+        foreach (WhisperAI w in FindObjectsByType<WhisperAI>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (w.IsBusyInExecution) continue;   // กำลังเล่น Jumpscare ปิดฉาก ปล่อยให้คุมเอง
+            Freeze(w, w.Agent);
+        }
     }
 
     private void Freeze(Behaviour ai, NavMeshAgent agent)
@@ -211,6 +218,10 @@ public class EnemyFreeze : MonoBehaviour
                 if (b.Awareness != null) b.Awareness.ForceZeroAwareness();
                 b.lastContactTime = Time.time;
                 b.ChangeState(new StalkerStateLurk());
+            }
+            else if (f.ai is WhisperAI w)
+            {
+                w.ResetToReposition();
             }
         }
         frozen.Clear();

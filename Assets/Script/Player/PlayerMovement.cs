@@ -230,6 +230,11 @@ public class PlayerMovement : MonoBehaviour
             currentMaxSpeed *= combatScript.steadyAimSpeedMultiplier;
         }
 
+        if (PlayerLantern.Instance != null && PlayerLantern.Instance.IsRaised)
+        {
+            currentMaxSpeed *= PlayerLantern.Instance.raiseMoveSpeedMultiplier;
+        }
+
         currentMaxSpeed *= Mathf.Lerp(1f, backwardSpeedMultiplier, backwardFactor);
 
         Vector3 targetVelocity = moveInput * currentMaxSpeed;
